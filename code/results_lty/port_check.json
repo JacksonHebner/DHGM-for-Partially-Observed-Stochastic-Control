@@ -1,0 +1,118 @@
+{
+ "what": "repo pipeline (dhgm_compare_lty.py) vs the study outputs (lty_direct_baseline/results)",
+ "all_pass": true,
+ "rows": [
+  {
+   "bench": "G2",
+   "a_i": 0,
+   "ckpt_same": true,
+   "lty_bitwise": true,
+   "mass_bitwise": true,
+   "particle_equal": true,
+   "scale_equal": true,
+   "pass": true
+  },
+  {
+   "bench": "G2",
+   "a_i": 1,
+   "ckpt_same": true,
+   "lty_bitwise": true,
+   "mass_bitwise": true,
+   "particle_equal": true,
+   "scale_equal": true,
+   "pass": true
+  },
+  {
+   "bench": "G3",
+   "a_i": 0,
+   "ckpt_same": true,
+   "lty_bitwise": true,
+   "mass_bitwise": true,
+   "particle_equal": true,
+   "scale_equal": true,
+   "pass": true
+  },
+  {
+   "bench": "G3",
+   "a_i": 1,
+   "ckpt_same": true,
+   "lty_bitwise": true,
+   "mass_bitwise": true,
+   "particle_equal": true,
+   "scale_equal": true,
+   "pass": true
+  },
+  {
+   "bench": "A2",
+   "a_i": 0,
+   "ckpt_same": true,
+   "lty_bitwise": true,
+   "mass_bitwise": true,
+   "zero_bitwise": true,
+   "particle_equal": true,
+   "scale_equal": true,
+   "zero_particle_equal": true,
+   "pass": true
+  },
+  {
+   "bench": "A2",
+   "a_i": 1,
+   "ckpt_same": true,
+   "lty_bitwise": true,
+   "mass_bitwise": true,
+   "zero_bitwise": true,
+   "particle_equal": true,
+   "scale_equal": true,
+   "zero_particle_equal": true,
+   "pass": true
+  },
+  {
+   "bench": "B2",
+   "a_i": 0,
+   "ckpt_same": true,
+   "lty_bitwise": true,
+   "mass_bitwise": true,
+   "zero_bitwise": true,
+   "particle_equal": true,
+   "scale_equal": true,
+   "zero_particle_equal": true,
+   "pass": true
+  },
+  {
+   "bench": "B2",
+   "a_i": 1,
+   "ckpt_same": true,
+   "lty_bitwise": true,
+   "mass_bitwise": true,
+   "zero_bitwise": true,
+   "particle_equal": true,
+   "scale_equal": true,
+   "zero_particle_equal": true,
+   "pass": true
+  },
+  {
+   "bench": "M2",
+   "a_i": 0,
+   "ckpt_same": true,
+   "lty_bitwise": true,
+   "mass_bitwise": true,
+   "zero_bitwise": true,
+   "particle_equal": true,
+   "scale_equal": true,
+   "zero_particle_equal": true,
+   "pass": true
+  },
+  {
+   "bench": "M2",
+   "a_i": 1,
+   "ckpt_same": true,
+   "lty_bitwise": true,
+   "mass_bitwise": true,
+   "zero_bitwise": true,
+   "particle_equal": true,
+   "scale_equal": true,
+   "zero_particle_equal": true,
+   "pass": true
+  }
+ ]
+}

@@ -1,0 +1,467 @@
+\begin{thebibliography}{61}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Al-Aradi et~al.(2022)Al-Aradi, Correia, Jardim, de~Freitas~Naiff, and
+  Saporito]{alaradi2022dgm}
+Ali Al-Aradi, Adolfo Correia, Gabriel Jardim, Danilo de~Freitas~Naiff, and
+  Yuri~F. Saporito.
+\newblock Extensions of the deep {Galerkin} method.
+\newblock \emph{Applied Mathematics and Computation}, 430:\penalty0
+  Art.~127287, 2022.
+\newblock \doi{10.1016/j.amc.2022.127287}.
+
+\bibitem[Armstrong and Brigo(2016)]{armstrongbrigo2016}
+John Armstrong and Damiano Brigo.
+\newblock Nonlinear filtering via stochastic {PDE} projection on mixture
+  manifolds in {$L^2$} direct metric.
+\newblock \emph{Mathematics of Control, Signals, and Systems}, 28\penalty0
+  (1):\penalty0 Art.~5, 2016.
+\newblock \doi{10.1007/s00498-015-0154-1}.
+
+\bibitem[Bain and Crisan(2009)]{bain2009}
+Alan Bain and Dan Crisan.
+\newblock \emph{Fundamentals of Stochastic Filtering}, volume~60 of
+  \emph{Stochastic Modelling and Applied Probability}.
+\newblock Springer, New York, 2009.
+\newblock \doi{10.1007/978-0-387-76896-0}.
+
+\bibitem[Bayer et~al.(2026)Bayer, Ben~Naamia, von Schwerin, and
+  Tempone]{bayer-naamia-vonschwerin-tempone}
+Christian Bayer, Saifeddine Ben~Naamia, Erik von Schwerin, and Ra{\'u}l
+  Tempone.
+\newblock {Hamiltonian} potential optimization for partially observed
+  stochastic optimal control, 2026.
+\newblock Preprint, arXiv:2611.26295.
+
+\bibitem[Beck et~al.(2021)Beck, Becker, Cheridito, Jentzen, and
+  Neufeld]{beck2021splitting}
+Christian Beck, Sebastian Becker, Patrick Cheridito, Arnulf Jentzen, and Ariel
+  Neufeld.
+\newblock Deep splitting method for parabolic {PDEs}.
+\newblock \emph{SIAM Journal on Scientific Computing}, 43\penalty0
+  (5):\penalty0 A3135--A3154, 2021.
+\newblock \doi{10.1137/19M1297919}.
+
+\bibitem[Bene{\v{s}}(1981)]{benes1981}
+V{\'a}clav~E. Bene{\v{s}}.
+\newblock Exact finite-dimensional filters for certain diffusions with
+  nonlinear drift.
+\newblock \emph{Stochastics}, 5\penalty0 (1--2):\penalty0 65--92, 1981.
+\newblock \doi{10.1080/17442508108833174}.
+
+\bibitem[Bensoussan(1992)]{bensoussan1992}
+Alain Bensoussan.
+\newblock \emph{Stochastic Control of Partially Observable Systems}.
+\newblock Cambridge University Press, Cambridge, 1992.
+\newblock \doi{10.1017/CBO9780511526503}.
+
+\bibitem[Brigo et~al.(1999)Brigo, Hanzon, and Le~Gland]{brigo1999}
+Damiano Brigo, Bernard Hanzon, and Fran{\c{c}}ois Le~Gland.
+\newblock Approximate nonlinear filtering by projection on exponential
+  manifolds of densities.
+\newblock \emph{Bernoulli}, 5\penalty0 (3):\penalty0 495--534, 1999.
+\newblock \doi{10.2307/3318714}.
+
+\bibitem[Chizat et~al.(2018)Chizat, Peyr{\'e}, Schmitzer, and
+  Vialard]{chizat2018}
+L{\'e}na{\"i}c Chizat, Gabriel Peyr{\'e}, Bernhard Schmitzer, and
+  Fran{\c{c}}ois-Xavier Vialard.
+\newblock An interpolating distance between optimal transport and
+  {Fisher}--{Rao} metrics.
+\newblock \emph{Foundations of Computational Mathematics}, 18\penalty0
+  (1):\penalty0 1--44, 2018.
+\newblock \doi{10.1007/s10208-016-9331-y}.
+
+\bibitem[Cohen and Elliott(2015)]{cohenelliott2015}
+Samuel~N. Cohen and Robert~J. Elliott.
+\newblock \emph{Stochastic Calculus and Applications}.
+\newblock Probability and Its Applications. Birkh{\"a}user, New York, second
+  edition, 2015.
+\newblock \doi{10.1007/978-1-4939-2867-5}.
+
+\bibitem[Cohen et~al.(2025)Cohen, Hebner, Jiang, and
+  Sirignano]{cohen2025actorcritic}
+Samuel~N. Cohen, Jackson Hebner, Deqing Jiang, and Justin Sirignano.
+\newblock Neural actor--critic methods for {Hamilton}--{Jacobi}--{Bellman}
+  {PDEs}: Asymptotic analysis and numerical studies, 2025.
+\newblock Preprint, arXiv:2507.06428.
+
+\bibitem[Cohen et~al.(2026)Cohen, de~Feo, Hebner, and
+  Sirignano]{cohendefeo2026hgno}
+Samuel~N. Cohen, Filippo de~Feo, Jackson Hebner, and Justin Sirignano.
+\newblock Deep {Hilbert}--{Galerkin} methods for infinite-dimensional {PDEs}
+  and optimal control, 2026.
+\newblock Preprint, arXiv:2603.19463.
+
+\bibitem[Crandall et~al.(1992)Crandall, Ishii, and Lions]{crandall1992}
+Michael~G. Crandall, Hitoshi Ishii, and Pierre-Louis Lions.
+\newblock User's guide to viscosity solutions of second order partial
+  differential equations.
+\newblock \emph{Bulletin of the American Mathematical Society}, 27\penalty0
+  (1):\penalty0 1--67, 1992.
+\newblock \doi{10.1090/S0273-0979-1992-00266-5}.
+
+\bibitem[Crisan and Doucet(2002)]{crisandoucet2002}
+Dan Crisan and Arnaud Doucet.
+\newblock A survey of convergence results on particle filtering methods for
+  practitioners.
+\newblock \emph{IEEE Transactions on Signal Processing}, 50\penalty0
+  (3):\penalty0 736--746, 2002.
+\newblock \doi{10.1109/78.984773}.
+
+\bibitem[Davis and Varaiya(1973)]{davisvaraiya1973}
+Mark H.~A. Davis and Pravin Varaiya.
+\newblock Dynamic programming conditions for partially observable stochastic
+  systems.
+\newblock \emph{SIAM Journal on Control}, 11\penalty0 (2):\penalty0 226--261,
+  1973.
+\newblock \doi{10.1137/0311020}.
+
+\bibitem[Del~Moral(2004)]{delmoral2004}
+Pierre Del~Moral.
+\newblock \emph{{Feynman}--{Kac} Formulae: Genealogical and Interacting
+  Particle Systems with Applications}.
+\newblock Probability and its Applications. Springer, New York, 2004.
+\newblock \doi{10.1007/978-1-4684-9393-1}.
+
+\bibitem[Duncan(1967)]{duncan1967}
+Tyrone~E. Duncan.
+\newblock \emph{Probability Densities for Diffusion Processes with Applications
+  to Nonlinear Filtering Theory and Detection Theory}.
+\newblock PhD thesis, Stanford University, 1967.
+
+\bibitem[E et~al.(2017)E, Han, and Jentzen]{ehanjentzen2017}
+Weinan E, Jiequn Han, and Arnulf Jentzen.
+\newblock Deep learning-based numerical methods for high-dimensional parabolic
+  partial differential equations and backward stochastic differential
+  equations.
+\newblock \emph{Communications in Mathematics and Statistics}, 5\penalty0
+  (4):\penalty0 349--380, 2017.
+\newblock \doi{10.1007/s40304-017-0117-6}.
+
+\bibitem[Elliott(1994)]{elliott1994}
+Robert~J. Elliott.
+\newblock Exact adaptive filters for {Markov} chains observed in {Gaussian}
+  noise.
+\newblock \emph{Automatica}, 30\penalty0 (9):\penalty0 1399--1408, 1994.
+\newblock \doi{10.1016/0005-1098(94)90004-3}.
+
+\bibitem[Fabbri et~al.(2017)Fabbri, Gozzi, and {\'S}wi{\k{e}}ch]{fabbri2017}
+Giorgio Fabbri, Fausto Gozzi, and Andrzej {\'S}wi{\k{e}}ch.
+\newblock \emph{Stochastic Optimal Control in Infinite Dimension: Dynamic
+  Programming and {HJB} Equations}, volume~82 of \emph{Probability Theory and
+  Stochastic Modelling}.
+\newblock Springer, Cham, 2017.
+\newblock \doi{10.1007/978-3-319-53067-3}.
+\newblock With a contribution by Marco Fuhrman and Gianmario Tessitore.
+
+\bibitem[Fleming and Pardoux(1982)]{fleming1982}
+Wendell~H. Fleming and {\'E}tienne Pardoux.
+\newblock Optimal control for partially observed diffusions.
+\newblock \emph{SIAM Journal on Control and Optimization}, 20\penalty0
+  (2):\penalty0 261--285, 1982.
+\newblock \doi{10.1137/0320021}.
+
+\bibitem[Gordon et~al.(1993)Gordon, Salmond, and Smith]{gordon1993}
+Neil~J. Gordon, David~J. Salmond, and Adrian F.~M. Smith.
+\newblock Novel approach to nonlinear/non-{Gaussian} {Bayesian} state
+  estimation.
+\newblock \emph{IEE Proceedings F (Radar and Signal Processing)}, 140\penalty0
+  (2):\penalty0 107--113, 1993.
+\newblock \doi{10.1049/ip-f-2.1993.0015}.
+
+\bibitem[Gozzi and {\'S}wi{\k{e}}ch(2000)]{gozzi2000}
+Fausto Gozzi and Andrzej {\'S}wi{\k{e}}ch.
+\newblock {Hamilton}--{Jacobi}--{Bellman} equations for the optimal control of
+  the {Duncan}--{Mortensen}--{Zakai} equation.
+\newblock \emph{Journal of Functional Analysis}, 172\penalty0 (2):\penalty0
+  466--510, 2000.
+\newblock \doi{10.1006/jfan.2000.3562}.
+
+\bibitem[Haarnoja et~al.(2018)Haarnoja, Zhou, Abbeel, and
+  Levine]{haarnoja2018sac}
+Tuomas Haarnoja, Aurick Zhou, Pieter Abbeel, and Sergey Levine.
+\newblock Soft actor-critic: {Off}-policy maximum entropy deep reinforcement
+  learning with a stochastic actor.
+\newblock In \emph{Proceedings of the 35th International Conference on Machine
+  Learning ({ICML})}, volume~80 of \emph{Proceedings of Machine Learning
+  Research}, pages 1861--1870. PMLR, 2018.
+
+\bibitem[Hafner et~al.(2025)Hafner, Pasukonis, Ba, and
+  Lillicrap]{hafner2023dreamerv3}
+Danijar Hafner, Jurgis Pasukonis, Jimmy Ba, and Timothy Lillicrap.
+\newblock Mastering diverse control tasks through world models.
+\newblock \emph{Nature}, 640\penalty0 (8059):\penalty0 647--653, 2025.
+\newblock \doi{10.1038/s41586-025-08744-2}.
+
+\bibitem[Han et~al.(2018)Han, Jentzen, and E]{han2018}
+Jiequn Han, Arnulf Jentzen, and Weinan E.
+\newblock Solving high-dimensional partial differential equations using deep
+  learning.
+\newblock \emph{Proceedings of the National Academy of Sciences of the USA},
+  115\penalty0 (34):\penalty0 8505--8510, 2018.
+\newblock \doi{10.1073/pnas.1718942115}.
+
+\bibitem[Hausknecht and Stone(2015)]{hausknecht2015}
+Matthew Hausknecht and Peter Stone.
+\newblock Deep recurrent {Q}-learning for partially observable {MDPs}.
+\newblock In \emph{Sequential Decision Making for Intelligent Agents: Papers
+  from the {AAAI} 2015 Fall Symposium}, pages 29--37. AAAI Press, 2015.
+
+\bibitem[Hornik(1991)]{hornik1991}
+Kurt Hornik.
+\newblock Approximation capabilities of multilayer feedforward networks.
+\newblock \emph{Neural Networks}, 4\penalty0 (2):\penalty0 251--257, 1991.
+\newblock \doi{10.1016/0893-6080(91)90009-T}.
+
+\bibitem[Hosking(1990)]{hosking1990}
+Jonathan R.~M. Hosking.
+\newblock {L}-moments: Analysis and estimation of distributions using linear
+  combinations of order statistics.
+\newblock \emph{Journal of the Royal Statistical Society. Series B
+  (Methodological)}, 52\penalty0 (1):\penalty0 105--124, 1990.
+\newblock \doi{10.1111/j.2517-6161.1990.tb01775.x}.
+
+\bibitem[Igl et~al.(2018)Igl, Zintgraf, Le, Wood, and Whiteson]{igl2018}
+Maximilian Igl, Luisa Zintgraf, Tuan~Anh Le, Frank Wood, and Shimon Whiteson.
+\newblock Deep variational reinforcement learning for {POMDPs}.
+\newblock In \emph{Proceedings of the 35th International Conference on Machine
+  Learning ({ICML})}, volume~80 of \emph{Proceedings of Machine Learning
+  Research}, pages 2117--2126. PMLR, 2018.
+
+\bibitem[Kaelbling et~al.(1998)Kaelbling, Littman, and
+  Cassandra]{kaelbling1998}
+Leslie~Pack Kaelbling, Michael~L. Littman, and Anthony~R. Cassandra.
+\newblock Planning and acting in partially observable stochastic domains.
+\newblock \emph{Artificial Intelligence}, 101\penalty0 (1--2):\penalty0
+  99--134, 1998.
+\newblock \doi{10.1016/S0004-3702(98)00023-X}.
+
+\bibitem[Karatzas and Shreve(1991)]{karatzasshreve1991}
+Ioannis Karatzas and Steven~E. Shreve.
+\newblock \emph{Brownian Motion and Stochastic Calculus}, volume 113 of
+  \emph{Graduate Texts in Mathematics}.
+\newblock Springer, New York, second edition, 1991.
+\newblock \doi{10.1007/978-1-4612-0949-2}.
+
+\bibitem[Krylov and Rozovski{\u\i}(1977)]{krylovrozovskii1977}
+Nicolai~V. Krylov and Boris~L. Rozovski{\u\i}.
+\newblock On the {Cauchy} problem for linear stochastic partial differential
+  equations.
+\newblock \emph{Izvestiya Akademii Nauk SSSR. Seriya Matematicheskaya},
+  41\penalty0 (6):\penalty0 1329--1347, 1977.
+\newblock English translation: Mathematics of the USSR-Izvestiya 11(6) (1977),
+  1267--1284, doi:10.1070/IM1977v011n06ABEH001768.
+
+\bibitem[Kushner(1967)]{kushner1967}
+Harold~J. Kushner.
+\newblock Approximations to optimal nonlinear filters.
+\newblock \emph{IEEE Transactions on Automatic Control}, 12\penalty0
+  (5):\penalty0 546--556, 1967.
+\newblock \doi{10.1109/TAC.1967.1098671}.
+
+\bibitem[Kushner and Dupuis(2001)]{kushnerdupuis2001}
+Harold~J. Kushner and Paul Dupuis.
+\newblock \emph{Numerical Methods for Stochastic Control Problems in Continuous
+  Time}, volume~24 of \emph{Applications of Mathematics}.
+\newblock Springer, New York, second edition, 2001.
+\newblock \doi{10.1007/978-1-4613-0007-6}.
+
+\bibitem[Lauri{\`e}re et~al.(2026)Lauri{\`e}re, Tan, and
+  Yang]{lauriere2026particle}
+Mathieu Lauri{\`e}re, Xiaolu Tan, and Jiefei Yang.
+\newblock Particle methods with deep learning for stochastic control under
+  partial observation, 2026.
+\newblock Preprint, arXiv:2606.09055.
+
+\bibitem[Liero et~al.(2018)Liero, Mielke, and Savar{\'e}]{liero2018}
+Matthias Liero, Alexander Mielke, and Giuseppe Savar{\'e}.
+\newblock Optimal entropy-transport problems and a new
+  {Hellinger}--{Kantorovich} distance between positive measures.
+\newblock \emph{Inventiones Mathematicae}, 211\penalty0 (3):\penalty0
+  969--1117, 2018.
+\newblock \doi{10.1007/s00222-017-0759-8}.
+
+\bibitem[Lions(1988)]{lions1988}
+Pierre-Louis Lions.
+\newblock Viscosity solutions of fully nonlinear second-order equations and
+  optimal stochastic control in infinite dimensions. {Part I}: {The} case of
+  bounded stochastic evolutions.
+\newblock \emph{Acta Mathematica}, 161:\penalty0 243--278, 1988.
+\newblock \doi{10.1007/BF02392299}.
+
+\bibitem[Lions(1989)]{lions1989partII}
+Pierre-Louis Lions.
+\newblock Viscosity solutions of fully nonlinear second-order equations and
+  optimal stochastic control in infinite dimensions. {Part II}: {Optimal}
+  control of {Zakai's} equation.
+\newblock In Giuseppe Da~Prato and Luciano Tubaro, editors, \emph{Stochastic
+  Partial Differential Equations and Applications {II}}, volume 1390 of
+  \emph{Lecture Notes in Mathematics}, pages 147--170. Springer, Berlin, 1989.
+\newblock \doi{10.1007/BFb0083943}.
+
+\bibitem[Liptser and Shiryaev(2001)]{liptsershiryaev2001}
+Robert~S. Liptser and Albert~N. Shiryaev.
+\newblock \emph{Statistics of Random Processes {II}: Applications}.
+\newblock Springer, Berlin, second edition, 2001.
+\newblock \doi{10.1007/978-3-662-10028-8}.
+
+\bibitem[Littman et~al.(1995)Littman, Cassandra, and
+  Kaelbling]{littman1995qmdp}
+Michael~L. Littman, Anthony~R. Cassandra, and Leslie~Pack Kaelbling.
+\newblock Learning policies for partially observable environments: {Scaling}
+  up.
+\newblock In \emph{Proceedings of the Twelfth International Conference on
+  Machine Learning ({ICML})}, pages 362--370. Morgan Kaufmann, 1995.
+\newblock \doi{10.1016/B978-1-55860-377-6.50052-9}.
+
+\bibitem[Mortensen(1966)]{mortensen1966}
+Richard~E. Mortensen.
+\newblock \emph{Optimal Control of Continuous-Time Stochastic Systems}.
+\newblock PhD thesis, University of California, Berkeley, 1966.
+
+\bibitem[Ni et~al.(2022)Ni, Eysenbach, and Salakhutdinov]{ni2022}
+Tianwei Ni, Benjamin Eysenbach, and Ruslan Salakhutdinov.
+\newblock Recurrent model-free {RL} can be a strong baseline for many {POMDPs}.
+\newblock In \emph{Proceedings of the 39th International Conference on Machine
+  Learning ({ICML})}, volume 162 of \emph{Proceedings of Machine Learning
+  Research}, pages 16691--16723. PMLR, 2022.
+
+\bibitem[Pag{\`e}s and Pham(2005)]{pagespham2005}
+Gilles Pag{\`e}s and Huy{\^e}n Pham.
+\newblock Optimal quantization methods for nonlinear filtering with
+  discrete-time observations.
+\newblock \emph{Bernoulli}, 11\penalty0 (5):\penalty0 893--932, 2005.
+\newblock \doi{10.3150/bj/1130077599}.
+
+\bibitem[Pham et~al.(2005)Pham, Runggaldier, and Sellami]{pham2005quantization}
+Huy{\^e}n Pham, Wolfgang~J. Runggaldier, and Afef Sellami.
+\newblock Approximation by quantization of the filter process and applications
+  to optimal stopping problems under partial observation.
+\newblock \emph{Monte Carlo Methods and Applications}, 11\penalty0
+  (1):\penalty0 57--81, 2005.
+\newblock \doi{10.1515/1569396054027283}.
+
+\bibitem[Pineau et~al.(2003)Pineau, Gordon, and Thrun]{pineau2003}
+Joelle Pineau, Geoffrey Gordon, and Sebastian Thrun.
+\newblock Point-based value iteration: {An} anytime algorithm for {POMDPs}.
+\newblock In \emph{Proceedings of the Eighteenth International Joint Conference
+  on Artificial Intelligence ({IJCAI})}, pages 1025--1032, 2003.
+
+\bibitem[Porta et~al.(2006)Porta, Vlassis, Spaan, and Poupart]{porta2006}
+Josep~M. Porta, Nikos Vlassis, Matthijs T.~J. Spaan, and Pascal Poupart.
+\newblock Point-based value iteration for continuous {POMDPs}.
+\newblock \emph{Journal of Machine Learning Research}, 7\penalty0
+  (83):\penalty0 2329--2367, 2006.
+
+\bibitem[Raffin et~al.(2021)Raffin, Hill, Gleave, Kanervisto, Ernestus, and
+  Dormann]{raffin2021sb3}
+Antonin Raffin, Ashley Hill, Adam Gleave, Anssi Kanervisto, Maximilian
+  Ernestus, and Noah Dormann.
+\newblock {Stable-Baselines3}: {Reliable} reinforcement learning
+  implementations.
+\newblock \emph{Journal of Machine Learning Research}, 22\penalty0
+  (268):\penalty0 1--8, 2021.
+
+\bibitem[Raissi et~al.(2019)Raissi, Perdikaris, and Karniadakis]{raissi2019}
+Maziar Raissi, Paris Perdikaris, and George~Em Karniadakis.
+\newblock Physics-informed neural networks: {A} deep learning framework for
+  solving forward and inverse problems involving nonlinear partial differential
+  equations.
+\newblock \emph{Journal of Computational Physics}, 378:\penalty0 686--707,
+  2019.
+\newblock \doi{10.1016/j.jcp.2018.10.045}.
+
+\bibitem[Roy et~al.(2005)Roy, Gordon, and Thrun]{roy2005belief}
+Nicholas Roy, Geoffrey~J. Gordon, and Sebastian Thrun.
+\newblock Finding approximate {POMDP} solutions through belief compression.
+\newblock \emph{Journal of Artificial Intelligence Research}, 23:\penalty0
+  1--40, 2005.
+\newblock \doi{10.1613/jair.1496}.
+
+\bibitem[Rozovsky and Lototsky(2018)]{rozovsky2018}
+Boris~L. Rozovsky and Sergey~V. Lototsky.
+\newblock \emph{Stochastic Evolution Systems: Linear Theory and Applications to
+  Non-Linear Filtering}, volume~89 of \emph{Probability Theory and Stochastic
+  Modelling}.
+\newblock Springer, Cham, second edition, 2018.
+\newblock \doi{10.1007/978-3-319-94893-5}.
+
+\bibitem[Santambrogio(2015)]{santambrogio2015}
+Filippo Santambrogio.
+\newblock \emph{Optimal Transport for Applied Mathematicians: Calculus of
+  Variations, {PDEs}, and Modeling}, volume~87 of \emph{Progress in Nonlinear
+  Differential Equations and Their Applications}.
+\newblock Birkh{\"a}user, Cham, 2015.
+\newblock \doi{10.1007/978-3-319-20828-2}.
+
+\bibitem[Schulman et~al.(2017)Schulman, Wolski, Dhariwal, Radford, and
+  Klimov]{schulman2017ppo}
+John Schulman, Filip Wolski, Prafulla Dhariwal, Alec Radford, and Oleg Klimov.
+\newblock Proximal policy optimization algorithms, 2017.
+\newblock Preprint, arXiv:1707.06347.
+
+\bibitem[Silver and Veness(2010)]{silver2010}
+David Silver and Joel Veness.
+\newblock {Monte-Carlo} planning in large {POMDPs}.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~23, pages 2164--2172. Curran Associates, Inc., 2010.
+
+\bibitem[Sirignano and Spiliopoulos(2018)]{sirignano2018dgm}
+Justin Sirignano and Konstantinos Spiliopoulos.
+\newblock {DGM}: {A} deep learning algorithm for solving partial differential
+  equations.
+\newblock \emph{Journal of Computational Physics}, 375:\penalty0 1339--1364,
+  2018.
+\newblock \doi{10.1016/j.jcp.2018.08.029}.
+
+\bibitem[Sitzmann et~al.(2020)Sitzmann, Martel, Bergman, Lindell, and
+  Wetzstein]{sitzmann2020siren}
+Vincent Sitzmann, Julien N.~P. Martel, Alexander~W. Bergman, David~B. Lindell,
+  and Gordon Wetzstein.
+\newblock Implicit neural representations with periodic activation functions.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~33, pages 7462--7473. Curran Associates, Inc., 2020.
+
+\bibitem[Sunberg and Kochenderfer(2018)]{sunberg2018pomcpow}
+Zachary Sunberg and Mykel Kochenderfer.
+\newblock Online algorithms for {POMDPs} with continuous state, action, and
+  observation spaces.
+\newblock In \emph{Proceedings of the Twenty-Eighth International Conference on
+  Automated Planning and Scheduling ({ICAPS})}, pages 259--263. AAAI Press,
+  2018.
+\newblock \doi{10.1609/icaps.v28i1.13882}.
+
+\bibitem[Webb et~al.(2026)Webb, Jerad, and Cartis]{webb2026dsgnar}
+Joseph Webb, Sadok Jerad, and Coralia Cartis.
+\newblock An optimisation framework for the well-conditioned training of
+  physics-informed neural networks, 2026.
+\newblock Preprint, arXiv:2607.02194.
+
+\bibitem[Wonham(1964)]{wonham1964}
+W.~Murray Wonham.
+\newblock Some applications of stochastic differential equations to optimal
+  nonlinear filtering.
+\newblock \emph{Journal of the Society for Industrial and Applied Mathematics,
+  Series A: Control}, 2\penalty0 (3):\penalty0 347--369, 1964.
+\newblock \doi{10.1137/0302028}.
+
+\bibitem[Wonham(1968)]{wonham1968}
+W.~Murray Wonham.
+\newblock On the separation theorem of stochastic control.
+\newblock \emph{SIAM Journal on Control}, 6\penalty0 (2):\penalty0 312--326,
+  1968.
+\newblock \doi{10.1137/0306023}.
+
+\bibitem[Zakai(1969)]{zakai1969}
+Moshe Zakai.
+\newblock On the optimal filtering of diffusion processes.
+\newblock \emph{Zeitschrift f{\"u}r Wahrscheinlichkeitstheorie und Verwandte
+  Gebiete}, 11\penalty0 (3):\penalty0 230--243, 1969.
+\newblock \doi{10.1007/BF00536382}.
+
+\end{thebibliography}

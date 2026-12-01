@@ -1,0 +1,342 @@
+{
+ "schema": "lty-curve-v1",
+ "tag": "lty_B2_a0",
+ "bench": "B2",
+ "a_i": 0,
+ "anchor": "N(0,0.5)",
+ "T": 3.0,
+ "iters": 3000,
+ "eval_stream": "selection",
+ "eval_seeds": [
+  110000,
+  120000,
+  130000
+ ],
+ "n_eval": 512,
+ "n_particles": 1024,
+ "run_of_record": "results_lty/ckpt_B2_a0.pt",
+ "snapshot_run": {
+  "train_json": "/scratch/hebner/rework_lty/runs/train_B2_a0.json",
+  "dir": "/scratch/hebner/rework_lty/runs/snap_B2_a0",
+  "train_wall_s": 2507.1
+ },
+ "train_s": 899.57,
+ "records": [
+  {
+   "epoch": 20,
+   "train_s": 49.05,
+   "J": 12.277936094968009,
+   "se": 0.4939150261015929,
+   "ckpt": "/scratch/hebner/rework_lty/runs/snap_B2_a0/ckpt_00020.pt",
+   "ckpt_sha256": "b121cc85c46c042de41e444a425e7e7a21cf650838ff3121a92af6d43a93ee19",
+   "source": "snapshot run",
+   "eval_s": 8.3
+  },
+  {
+   "epoch": 24,
+   "train_s": 50.19,
+   "J": 12.099693540020144,
+   "se": 0.48048217682305755,
+   "ckpt": "/scratch/hebner/rework_lty/runs/snap_B2_a0/ckpt_00024.pt",
+   "ckpt_sha256": "cf749114adae9dbed1e0fbe5d3c09db54fcb5be205c76531b282cafc2f24db5e",
+   "source": "snapshot run",
+   "eval_s": 7.8
+  },
+  {
+   "epoch": 28,
+   "train_s": 51.33,
+   "J": 11.998004490478205,
+   "se": 0.4746493059483994,
+   "ckpt": "/scratch/hebner/rework_lty/runs/snap_B2_a0/ckpt_00028.pt",
+   "ckpt_sha256": "737855ff22f783753ad285ccabd937db22cd2aed4f41a9ed46638c99772a146a",
+   "source": "snapshot run",
+   "eval_s": 7.7
+  },
+  {
+   "epoch": 34,
+   "train_s": 53.05,
+   "J": 11.861259497889613,
+   "se": 0.4672132499614822,
+   "ckpt": "/scratch/hebner/rework_lty/runs/snap_B2_a0/ckpt_00034.pt",
+   "ckpt_sha256": "7337203fb5b780bb52a43efab1a8af5fe4ff98f5fc2430d8c476a83914bf2a0e",
+   "source": "snapshot run",
+   "eval_s": 7.8
+  },
+  {
+   "epoch": 40,
+   "train_s": 54.76,
+   "J": 11.802213481578598,
+   "se": 0.46152144599938716,
+   "ckpt": "/scratch/hebner/rework_lty/runs/snap_B2_a0/ckpt_00040.pt",
+   "ckpt_sha256": "1b08eb7347f70eb13f1c1d741d4a57843fd957a9aa2381b078881831cac8d7de",
+   "source": "snapshot run",
+   "eval_s": 7.7
+  },
+  {
+   "epoch": 47,
+   "train_s": 56.76,
+   "J": 11.785011881876189,
+   "se": 0.45625121443607336,
+   "ckpt": "/scratch/hebner/rework_lty/runs/snap_B2_a0/ckpt_00047.pt",
+   "ckpt_sha256": "013b02e2ec7e03b4ba20864c2676c68cc0eb00930a755ac23c60d32d3e407d48",
+   "source": "snapshot run",
+   "eval_s": 7.7
+  },
+  {
+   "epoch": 56,
+   "train_s": 59.33,
+   "J": 11.649150583527272,
+   "se": 0.4439930243801451,
+   "ckpt": "/scratch/hebner/rework_lty/runs/snap_B2_a0/ckpt_00056.pt",
+   "ckpt_sha256": "0dfd5883f6f0e36d1462bd072ff3e7c9e95ad00677f8514e59e59e6cbd730935",
+   "source": "snapshot run",
+   "eval_s": 7.7
+  },
+  {
+   "epoch": 67,
+   "train_s": 62.46,
+   "J": 11.46901736405746,
+   "se": 0.43362302407072223,
+   "ckpt": "/scratch/hebner/rework_lty/runs/snap_B2_a0/ckpt_00067.pt",
+   "ckpt_sha256": "8bd28952abc75405a085d3f50222114bc77ab44b5c49abda5a69821c751fa88f",
+   "source": "snapshot run",
+   "eval_s": 7.7
+  },
+  {
+   "epoch": 80,
+   "train_s": 66.17,
+   "J": 11.370805203085492,
+   "se": 0.4245726863065893,
+   "ckpt": "/scratch/hebner/rework_lty/runs/snap_B2_a0/ckpt_00080.pt",
+   "ckpt_sha256": "68545bddc9a1c254e2315eb8d1d513a7596fde5ef94f4f790897e719be9d2a9a",
+   "source": "snapshot run",
+   "eval_s": 7.6
+  },
+  {
+   "epoch": 95,
+   "train_s": 70.46,
+   "J": 11.40218219381018,
+   "se": 0.42584492512203664,
+   "ckpt": "/scratch/hebner/rework_lty/runs/snap_B2_a0/ckpt_00095.pt",
+   "ckpt_sha256": "4c2bba2bcf79f1c17b030d9431ea5ed19bc60f356ac05d41a4f9281842a20939",
+   "source": "snapshot run",
+   "eval_s": 7.6
+  },
+  {
+   "epoch": 113,
+   "train_s": 75.6,
+   "J": 11.29096885183986,
+   "se": 0.41774627682616866,
+   "ckpt": "/scratch/hebner/rework_lty/runs/snap_B2_a0/ckpt_00113.pt",
+   "ckpt_sha256": "317a56318d894c6695d0089c723f377b20032cf75e49f71d2bede9439c26a8a2",
+   "source": "snapshot run",
+   "eval_s": 7.7
+  },
+  {
+   "epoch": 134,
+   "train_s": 81.59,
+   "J": 11.231990471325656,
+   "se": 0.41199549570960864,
+   "ckpt": "/scratch/hebner/rework_lty/runs/snap_B2_a0/ckpt_00134.pt",
+   "ckpt_sha256": "02aaa6700b2cba3dfb3b954f735b4d99e8326de32cbca2112dccf374a696454a",
+   "source": "snapshot run",
+   "eval_s": 7.6
+  },
+  {
+   "epoch": 159,
+   "train_s": 88.73,
+   "J": 11.270102572084841,
+   "se": 0.4131437317262816,
+   "ckpt": "/scratch/hebner/rework_lty/runs/snap_B2_a0/ckpt_00159.pt",
+   "ckpt_sha256": "d493c25d3803d3c3c04584df6a81415d04033c1b73e620e73fb03f2ede48faac",
+   "source": "snapshot run",
+   "eval_s": 7.7
+  },
+  {
+   "epoch": 189,
+   "train_s": 97.3,
+   "J": 11.229035289380718,
+   "se": 0.41197942681592276,
+   "ckpt": "/scratch/hebner/rework_lty/runs/snap_B2_a0/ckpt_00189.pt",
+   "ckpt_sha256": "41bc819ea3d1af77daa29e84d1c5f1b033b4560d6ed0f0b321c9faeb7d83bc13",
+   "source": "snapshot run",
+   "eval_s": 7.7
+  },
+  {
+   "epoch": 225,
+   "train_s": 107.57,
+   "J": 11.405978754838895,
+   "se": 0.42223183013891197,
+   "ckpt": "/scratch/hebner/rework_lty/runs/snap_B2_a0/ckpt_00225.pt",
+   "ckpt_sha256": "83880158a8abcbfcf5b7c17bab288ceeec17fa3550c33e582bbbc3d02d974b00",
+   "source": "snapshot run",
+   "eval_s": 7.7
+  },
+  {
+   "epoch": 267,
+   "train_s": 119.56,
+   "J": 11.267293253689097,
+   "se": 0.41293321882123407,
+   "ckpt": "/scratch/hebner/rework_lty/runs/snap_B2_a0/ckpt_00267.pt",
+   "ckpt_sha256": "c232ad15ddebbbfc4776e7dec19fc9157348a2c81ef16c58d0cf726273cd1b4e",
+   "source": "snapshot run",
+   "eval_s": 7.6
+  },
+  {
+   "epoch": 317,
+   "train_s": 133.84,
+   "J": 11.195475887862527,
+   "se": 0.4021112968970801,
+   "ckpt": "/scratch/hebner/rework_lty/runs/snap_B2_a0/ckpt_00317.pt",
+   "ckpt_sha256": "4191e9afb1824df3c81a89ea062a958394bd7b66296bc2744aad3589206768b9",
+   "source": "snapshot run",
+   "eval_s": 7.7
+  },
+  {
+   "epoch": 377,
+   "train_s": 150.97,
+   "J": 11.19464359289757,
+   "se": 0.4089320702176534,
+   "ckpt": "/scratch/hebner/rework_lty/runs/snap_B2_a0/ckpt_00377.pt",
+   "ckpt_sha256": "774ae23188710805cd532655d7afbea45522930d067dc63f6d2a319f17e9ca1f",
+   "source": "snapshot run",
+   "eval_s": 7.8
+  },
+  {
+   "epoch": 448,
+   "train_s": 171.2,
+   "J": 11.192258831973575,
+   "se": 0.4004688511527283,
+   "ckpt": "/scratch/hebner/rework_lty/runs/snap_B2_a0/ckpt_00448.pt",
+   "ckpt_sha256": "b34bd32005c15cfba855e71fd47d9df81654cc47d8fc31838513ddc7e2b73b39",
+   "source": "snapshot run",
+   "eval_s": 7.8
+  },
+  {
+   "epoch": 533,
+   "train_s": 195.44,
+   "J": 11.752877372569005,
+   "se": 0.4187039121386728,
+   "ckpt": "/scratch/hebner/rework_lty/runs/snap_B2_a0/ckpt_00533.pt",
+   "ckpt_sha256": "a105c1a3927a51a37eb813ccd233ca9095edbe2fbd8c55a9648f0c084ea7b283",
+   "source": "snapshot run",
+   "eval_s": 7.7
+  },
+  {
+   "epoch": 634,
+   "train_s": 224.24,
+   "J": 11.385505607962834,
+   "se": 0.3952502553018017,
+   "ckpt": "/scratch/hebner/rework_lty/runs/snap_B2_a0/ckpt_00634.pt",
+   "ckpt_sha256": "1842d378403a2b56d475ec62db12e53d4b78f02d062e93bac281deb08c328000",
+   "source": "snapshot run",
+   "eval_s": 7.8
+  },
+  {
+   "epoch": 753,
+   "train_s": 258.17,
+   "J": 11.3096678183027,
+   "se": 0.4014768048456942,
+   "ckpt": "/scratch/hebner/rework_lty/runs/snap_B2_a0/ckpt_00753.pt",
+   "ckpt_sha256": "7a34088abec0d6b4d875bf156fc2507c3cef7f0ff0f8417f9e5e5af871cd0fc5",
+   "source": "snapshot run",
+   "eval_s": 7.8
+  },
+  {
+   "epoch": 895,
+   "train_s": 298.66,
+   "J": 11.549887297714834,
+   "se": 0.3985206010413878,
+   "ckpt": "/scratch/hebner/rework_lty/runs/snap_B2_a0/ckpt_00895.pt",
+   "ckpt_sha256": "9920a74262ea72b580b3c1493d2e4764bd096ce4d2879b65cb90871234fffda5",
+   "source": "snapshot run",
+   "eval_s": 7.7
+  },
+  {
+   "epoch": 1064,
+   "train_s": 346.87,
+   "J": 11.68701307672263,
+   "se": 0.4125812335554269,
+   "ckpt": "/scratch/hebner/rework_lty/runs/snap_B2_a0/ckpt_01064.pt",
+   "ckpt_sha256": "060fbf6fe8648ddc8ee77606012cfba09115056a167c6a1384bb315372c43038",
+   "source": "snapshot run",
+   "eval_s": 7.7
+  },
+  {
+   "epoch": 1265,
+   "train_s": 404.22,
+   "J": 11.480594451256028,
+   "se": 0.4100123293440547,
+   "ckpt": "/scratch/hebner/rework_lty/runs/snap_B2_a0/ckpt_01265.pt",
+   "ckpt_sha256": "6cb1254b4dc877725753bc95db813c7ecac09cb2329867adf3c4b26836b0636d",
+   "source": "snapshot run",
+   "eval_s": 7.7
+  },
+  {
+   "epoch": 1503,
+   "train_s": 472.16,
+   "J": 11.319292335437368,
+   "se": 0.4012781029235533,
+   "ckpt": "/scratch/hebner/rework_lty/runs/snap_B2_a0/ckpt_01503.pt",
+   "ckpt_sha256": "5c6b82d5ef87cef2583b115f4820c8f730b25629bdcbf658e297584a8512409f",
+   "source": "snapshot run",
+   "eval_s": 7.7
+  },
+  {
+   "epoch": 1787,
+   "train_s": 553.23,
+   "J": 11.34839593128427,
+   "se": 0.39181150350505667,
+   "ckpt": "/scratch/hebner/rework_lty/runs/snap_B2_a0/ckpt_01787.pt",
+   "ckpt_sha256": "9361715b2bdd8d86f68e5932fbd4ce9c30ef4b0e7e77ee1576880611c3f1537c",
+   "source": "snapshot run",
+   "eval_s": 7.6
+  },
+  {
+   "epoch": 2123,
+   "train_s": 649.14,
+   "J": 11.24344391191663,
+   "se": 0.3947268715566709,
+   "ckpt": "/scratch/hebner/rework_lty/runs/snap_B2_a0/ckpt_02123.pt",
+   "ckpt_sha256": "e49623eca78cb16312d3c262a9d7b00414d33efa10c97740b3fe8c3cab3cbc43",
+   "source": "snapshot run",
+   "eval_s": 7.6
+  },
+  {
+   "epoch": 2524,
+   "train_s": 763.64,
+   "J": 11.311773276031422,
+   "se": 0.3989396599891725,
+   "ckpt": "/scratch/hebner/rework_lty/runs/snap_B2_a0/ckpt_02524.pt",
+   "ckpt_sha256": "8291074bece0c5a61555addc57e203942b677b4a57f036a5ac129597676a305c",
+   "source": "snapshot run",
+   "eval_s": 7.6
+  },
+  {
+   "epoch": 3000,
+   "train_s": 899.57,
+   "J": 11.41416488787372,
+   "se": 0.41408155796606005,
+   "ckpt": "/home/hebner/POC-Main/code/results_lty/ckpt_B2_a0.pt",
+   "ckpt_sha256": "a3611453e1e6256b25b27cfbf1de53e455097fc2f40ea46c0905d00262f2db46",
+   "source": "run of record",
+   "eval_s": 7.7
+  }
+ ],
+ "kept": {
+  "epoch": 448,
+  "J": 11.192258831973575,
+  "se": 0.4004688511527283,
+  "ckpt": "results_lty/ckpt_B2_a0_e00448.pt",
+  "ckpt_sha256": "b34bd32005c15cfba855e71fd47d9df81654cc47d8fc31838513ddc7e2b73b39"
+ },
+ "repro": {
+  "snapshot_final": "/scratch/hebner/rework_lty/runs/snap_B2_a0/ckpt_03000.pt",
+  "params_max_abs_diff": 0.0,
+  "selection_cost_max_abs_diff": 0.0,
+  "selection_J_diff": 0.0
+ },
+ "completed": true,
+ "device": "NVIDIA H100 NVL",
+ "torch": "2.8.0+cu126"
+}

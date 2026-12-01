@@ -1,0 +1,54 @@
+[
+  {
+    "floor_mean_rel_err": 0.00046486587520596105,
+    "floor_q95_rel_err": 0.0013463632533303662,
+    "floor_E_abs_V_ref": 13.319998372640992,
+    "optimizer": "dsgnar",
+    "n_colloc": 75000,
+    "supervised_target": "V=G+(T-t)N",
+    "dsgnar_residual_sketch": 7000,
+    "dsgnar_parameter_sketch": 7000,
+    "eval_seed": 123,
+    "eval_K_max": 10,
+    "mean_range": [
+      -4.0,
+      4.0
+    ],
+    "mass_range": [
+      1.0,
+      1.0
+    ],
+    "input_standardization": "none",
+    "eval_mean_range": [
+      -2.0,
+      2.0
+    ],
+    "eval_mass_range": [
+      1.0,
+      1.0
+    ],
+    "dsgnar_steps": 97,
+    "dsgnar_final_loss": 0.00048815250418867263,
+    "lifting": "hermite",
+    "benchmark": "B1-floor",
+    "p": 16,
+    "seed": 0,
+    "width": 128,
+    "depth": 3,
+    "T": 3.0,
+    "cost_regime": 5,
+    "lift_kwargs": {
+      "p": 16,
+      "L": 20.0,
+      "n_grid": 3000
+    },
+    "lift_kwargs_resolved": {
+      "p": 16,
+      "delta": 1.0,
+      "L": 20.0,
+      "n_grid": 3000
+    },
+    "floor_init": "results_b1/ckpt_hermite_p16.pt",
+    "floor_ckpt": "results_b1/floor_ckpt_hermite_p16.pt"
+  }
+]

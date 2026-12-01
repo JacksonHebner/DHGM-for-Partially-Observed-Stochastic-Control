@@ -1,0 +1,142 @@
+{
+ "G2/a0": {
+  "J": 2.096854341181624,
+  "se": 0.11284496784172501,
+  "n": 512,
+  "seeds": [
+   110000,
+   120000,
+   130000
+  ],
+  "device": "NVIDIA H100 NVL",
+  "torch": "2.8.0+cu126",
+  "cost_regime": 5,
+  "note": "u = 0 on the RL checkpoint-selection stream (fig_rl_curves.py)"
+ },
+ "G2/a1": {
+  "J": 3.3272123995488156,
+  "se": 0.14729085676928985,
+  "n": 512,
+  "seeds": [
+   110001,
+   120001,
+   130001
+  ],
+  "device": "NVIDIA H100 NVL",
+  "torch": "2.8.0+cu126",
+  "cost_regime": 5,
+  "note": "u = 0 on the RL checkpoint-selection stream (fig_rl_curves.py)"
+ },
+ "G3/a0": {
+  "J": 2.096854341181624,
+  "se": 0.11284496784172501,
+  "n": 512,
+  "seeds": [
+   110000,
+   120000,
+   130000
+  ],
+  "device": "NVIDIA H100 NVL",
+  "torch": "2.8.0+cu126",
+  "cost_regime": 5,
+  "note": "u = 0 on the RL checkpoint-selection stream (fig_rl_curves.py)"
+ },
+ "G3/a1": {
+  "J": 3.3272123995488156,
+  "se": 0.14729085676928985,
+  "n": 512,
+  "seeds": [
+   110001,
+   120001,
+   130001
+  ],
+  "device": "NVIDIA H100 NVL",
+  "torch": "2.8.0+cu126",
+  "cost_regime": 5,
+  "note": "u = 0 on the RL checkpoint-selection stream (fig_rl_curves.py)"
+ },
+ "A2/a0": {
+  "J": 13.055406696886369,
+  "se": 0.0968546772476385,
+  "n": 512,
+  "seeds": [
+   110000,
+   120000,
+   130000
+  ],
+  "device": "NVIDIA H100 NVL",
+  "torch": "2.8.0+cu126",
+  "cost_regime": 5,
+  "note": "u = 0 on the RL checkpoint-selection stream (fig_rl_curves.py)"
+ },
+ "A2/a1": {
+  "J": 12.812046627404582,
+  "se": 0.10356204902362737,
+  "n": 512,
+  "seeds": [
+   110001,
+   120001,
+   130001
+  ],
+  "device": "NVIDIA H100 NVL",
+  "torch": "2.8.0+cu126",
+  "cost_regime": 5,
+  "note": "u = 0 on the RL checkpoint-selection stream (fig_rl_curves.py)"
+ },
+ "B2/a0": {
+  "J": 14.962061545812354,
+  "se": 0.7224092070654138,
+  "n": 512,
+  "seeds": [
+   110000,
+   120000,
+   130000
+  ],
+  "device": "NVIDIA H100 NVL",
+  "torch": "2.8.0+cu126",
+  "cost_regime": 5,
+  "note": "u = 0 on the RL checkpoint-selection stream (fig_rl_curves.py)"
+ },
+ "B2/a1": {
+  "J": 22.468549567206832,
+  "se": 0.8790482821640555,
+  "n": 512,
+  "seeds": [
+   110001,
+   120001,
+   130001
+  ],
+  "device": "NVIDIA H100 NVL",
+  "torch": "2.8.0+cu126",
+  "cost_regime": 5,
+  "note": "u = 0 on the RL checkpoint-selection stream (fig_rl_curves.py)"
+ },
+ "M2/a0": {
+  "J": 11.95926286152312,
+  "se": 0.06290821133718005,
+  "n": 512,
+  "seeds": [
+   110000,
+   120000,
+   130000
+  ],
+  "device": "NVIDIA H100 NVL",
+  "torch": "2.8.0+cu126",
+  "cost_regime": 5,
+  "note": "u = 0 on the RL checkpoint-selection stream (fig_rl_curves.py)"
+ },
+ "M2/a1": {
+  "J": 12.096126417697903,
+  "se": 0.06184682100407445,
+  "n": 512,
+  "seeds": [
+   110001,
+   120001,
+   130001
+  ],
+  "device": "NVIDIA H100 NVL",
+  "torch": "2.8.0+cu126",
+  "cost_regime": 5,
+  "note": "u = 0 on the RL checkpoint-selection stream (fig_rl_curves.py)"
+ }
+}

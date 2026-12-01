@@ -1,0 +1,247 @@
+{
+  "cost_regime": 5,
+  "b1_reference": "results_b1/b1_reference.npz",
+  "n_val": 16384,
+  "T": 3.0,
+  "eval_measure": {
+    "K_max": 10,
+    "mass_lo": 1.0,
+    "mass_hi": 1.0,
+    "mean_lo": -2.0,
+    "mean_hi": 2.0,
+    "sd_lo": 0.2,
+    "sd_hi": 2.0,
+    "y_sd": 2.5
+  },
+  "reference_scheme": "heun-cfl0.3+richardson(h,h/2)",
+  "reference_cost_regime": 5,
+  "E_abs_V_B1": 13.319998372640992,
+  "modes": {
+    "exact": {
+      "hermite": {
+        "residual_rms_common": 0.011520664641445204,
+        "margin_vs_B1": 0.19200515833979057,
+        "margin_min_pointwise": 7.324986101675535e-06,
+        "margin_q05_pointwise": 0.055629584486654136
+      },
+      "mixture": {
+        "residual_rms_common": 0.007476313443172877,
+        "margin_vs_B1": 0.19198530725053575,
+        "margin_min_pointwise": 7.719745536594047e-06,
+        "margin_q05_pointwise": 0.055207260546114134
+      },
+      "fourier": {
+        "residual_rms_common": 0.010112056250650352,
+        "margin_vs_B1": 0.19197835128252305,
+        "margin_min_pointwise": 7.2223779392643905e-06,
+        "margin_q05_pointwise": 0.05530977660322734
+      },
+      "cdf": {
+        "residual_rms_common": 0.005449925380926399,
+        "margin_vs_B1": 0.19198739852833144,
+        "margin_min_pointwise": 7.542067360866156e-06,
+        "margin_q05_pointwise": 0.055317878606980196
+      },
+      "gaussmom": {
+        "residual_rms_common": 6.58693548103299,
+        "margin_vs_B1": 0.012432973610034892,
+        "margin_min_pointwise": -3.916594657730265,
+        "margin_q05_pointwise": -1.791592149043126
+      },
+      "wquant": {
+        "residual_rms_common": 0.017884892068564952,
+        "margin_vs_B1": 0.19188647181753085,
+        "margin_min_pointwise": 6.549471274652774e-06,
+        "margin_q05_pointwise": 0.05528457622186816
+      },
+      "hell": {
+        "residual_rms_common": 0.3202713355135538,
+        "margin_vs_B1": 0.18398865061018282,
+        "margin_min_pointwise": -0.26241938383088304,
+        "margin_q05_pointwise": 0.02214010931787964
+      },
+      "entropic": {
+        "residual_rms_common": 0.9144212928989968,
+        "margin_vs_B1": 0.15734674245598113,
+        "margin_min_pointwise": -2.64981466970273,
+        "margin_q05_pointwise": -0.6513359622049799
+      }
+    },
+    "actor": {
+      "hermite": {
+        "actor_gap_mean": 0.0008616291735609484,
+        "residual_rms_exactmin": 0.02568906592050542,
+        "actor_u_mae": 0.007527929841140348,
+        "residual_rms_common": 0.025566970475412214,
+        "margin_vs_B1": 0.19197999512990166,
+        "margin_min_pointwise": 6.064760721180562e-06,
+        "margin_q05_pointwise": 0.054771845790631137
+      },
+      "mixture": {
+        "actor_gap_mean": 0.000794646853862641,
+        "residual_rms_exactmin": 0.01903283179405104,
+        "actor_u_mae": 0.006781437952386388,
+        "residual_rms_common": 0.018837069608853764,
+        "margin_vs_B1": 0.19195683432824656,
+        "margin_min_pointwise": 7.450054274826812e-06,
+        "margin_q05_pointwise": 0.055017617049120476
+      },
+      "fourier": {
+        "actor_gap_mean": 0.001140923685809495,
+        "residual_rms_exactmin": 0.024996068145938365,
+        "actor_u_mae": 0.008927185275428809,
+        "residual_rms_common": 0.024678886265315645,
+        "margin_vs_B1": 0.19197141176345506,
+        "margin_min_pointwise": 5.553155762338946e-06,
+        "margin_q05_pointwise": 0.05415954180930715
+      },
+      "cdf": {
+        "actor_gap_mean": 0.0007712542425877271,
+        "residual_rms_exactmin": 0.01202318939265522,
+        "actor_u_mae": 0.006797163382539828,
+        "residual_rms_common": 0.01181988655846379,
+        "margin_vs_B1": 0.19196869300284508,
+        "margin_min_pointwise": 6.8800115191614e-06,
+        "margin_q05_pointwise": 0.05521015014105975
+      },
+      "gaussmom": {
+        "actor_gap_mean": 0.112302176115636,
+        "residual_rms_exactmin": 60.29363194044426,
+        "actor_u_mae": 0.02185309665908227,
+        "residual_rms_common": 57.41985723346672,
+        "margin_vs_B1": 0.1920269931794644,
+        "margin_min_pointwise": -0.742638724916695,
+        "margin_q05_pointwise": 0.05420072155592289
+      },
+      "wquant": {
+        "actor_gap_mean": 0.000986484049269096,
+        "residual_rms_exactmin": 0.03455980230380293,
+        "actor_u_mae": 0.008507368746637949,
+        "residual_rms_common": 0.03445341168690781,
+        "margin_vs_B1": 0.19194732314330423,
+        "margin_min_pointwise": 5.309993278412861e-06,
+        "margin_q05_pointwise": 0.05628619821685794
+      },
+      "hell": {
+        "actor_gap_mean": 0.008254394682368462,
+        "residual_rms_exactmin": 0.3570262665574356,
+        "actor_u_mae": 0.028100575877065576,
+        "residual_rms_common": 0.35440611356752416,
+        "margin_vs_B1": 0.19714285286918368,
+        "margin_min_pointwise": -0.47781457401577576,
+        "margin_q05_pointwise": -0.005285120087797261
+      },
+      "entropic": {
+        "actor_gap_mean": 0.029725970732505696,
+        "residual_rms_exactmin": 0.8906060203218773,
+        "actor_u_mae": 0.05525026663574971,
+        "residual_rms_common": 0.8609690966350987,
+        "margin_vs_B1": 0.1904947739174377,
+        "margin_min_pointwise": -2.2036003635002874,
+        "margin_q05_pointwise": -0.5456431542132816
+      }
+    }
+  },
+  "agreement": {
+    "exact": {
+      "E_abs_Vbar": 11.132836235120564,
+      "pairwise_mean_rel": {
+        "hermite|mixture": 0.00018982203145708195,
+        "hermite|fourier": 0.00018337575523857017,
+        "hermite|cdf": 0.00020289342901350847,
+        "hermite|gaussmom": 0.21933127216175968,
+        "hermite|wquant": 0.0003933620275334848,
+        "hermite|hell": 0.02857652329192,
+        "hermite|entropic": 0.08039974033271297,
+        "mixture|fourier": 0.00014400968014164695,
+        "mixture|cdf": 0.00012131679426741142,
+        "mixture|gaussmom": 0.2193138777561536,
+        "mixture|wquant": 0.0003754196479180655,
+        "mixture|hell": 0.02859451464386794,
+        "mixture|entropic": 0.08041983104429112,
+        "fourier|cdf": 0.0001718151761344481,
+        "fourier|gaussmom": 0.21930472434878326,
+        "fourier|wquant": 0.00036901642174673894,
+        "fourier|hell": 0.028601069440061137,
+        "fourier|entropic": 0.08042518602243051,
+        "cdf|gaussmom": 0.21932095466998283,
+        "cdf|wquant": 0.00037665397898150303,
+        "cdf|hell": 0.028581400604004943,
+        "cdf|entropic": 0.08040516954045623,
+        "gaussmom|wquant": 0.21919277972490583,
+        "gaussmom|hell": 0.20834628905556088,
+        "gaussmom|entropic": 0.17792805924987246,
+        "wquant|hell": 0.028481481152092872,
+        "wquant|entropic": 0.0803198437511328,
+        "hell|entropic": 0.05361602617091008
+      },
+      "max_pairwise_mean_rel": 0.21933127216175968,
+      "rms_dev_from_panel_mean": {
+        "hermite": 0.04397024378760232,
+        "mixture": 0.04397140101405356,
+        "fourier": 0.04397992319198833,
+        "cdf": 0.0439717830530884,
+        "gaussmom": 0.2212605711852327,
+        "wquant": 0.04380350318912025,
+        "hell": 0.036061231778606664,
+        "entropic": 0.07480883046690998
+      },
+      "panel_spread_rel": 0.09048921109778289
+    },
+    "actor": {
+      "E_abs_Vbar": 10.756749705042788,
+      "pairwise_mean_rel": {
+        "hermite|mixture": 0.0004909954916407308,
+        "hermite|fourier": 0.0005108742531827629,
+        "hermite|cdf": 0.0005077629687799512,
+        "hermite|gaussmom": 0.0052003160220066005,
+        "hermite|wquant": 0.0008201040267608345,
+        "hermite|hell": 0.04193321978568769,
+        "hermite|entropic": 0.08904369601720108,
+        "mixture|fourier": 0.0005738103708092167,
+        "mixture|cdf": 0.00040772277874323023,
+        "mixture|gaussmom": 0.005244072367656788,
+        "mixture|wquant": 0.0008429726783588237,
+        "mixture|hell": 0.04183690041334719,
+        "mixture|entropic": 0.0889480327005909,
+        "fourier|cdf": 0.0005799983777969,
+        "fourier|gaussmom": 0.005185191783101285,
+        "fourier|wquant": 0.0007929774377821007,
+        "fourier|hell": 0.04197892105090957,
+        "fourier|entropic": 0.0890867047519084,
+        "cdf|gaussmom": 0.005231674135915879,
+        "cdf|wquant": 0.0007807929696306851,
+        "cdf|hell": 0.04200060157142002,
+        "cdf|entropic": 0.08910705486436239,
+        "gaussmom|wquant": 0.00513859145354547,
+        "gaussmom|hell": 0.042229758843436604,
+        "gaussmom|entropic": 0.08895858163647072,
+        "wquant|hell": 0.04190220172818863,
+        "wquant|entropic": 0.08901629996915791,
+        "hell|entropic": 0.05038565784220874
+      },
+      "max_pairwise_mean_rel": 0.08910705486436239,
+      "rms_dev_from_panel_mean": {
+        "hermite": 0.024429362884267083,
+        "mixture": 0.024329908871767877,
+        "fourier": 0.024486856353717744,
+        "cdf": 0.02452461069765637,
+        "gaussmom": 0.030771191183479454,
+        "wquant": 0.024419228214847457,
+        "hell": 0.04832252404303271,
+        "entropic": 0.10226575169261053
+      },
+      "panel_spread_rel": 0.04572515187673265
+    }
+  },
+  "exact_vs_actor_mean_rel": {
+    "hermite": 0.0005418915627854075,
+    "mixture": 0.00043288639452201564,
+    "fourier": 0.0006515234673851916,
+    "cdf": 0.00027255208465153065,
+    "gaussmom": 0.21868040354864213,
+    "wquant": 0.0007738291972416729,
+    "hell": 0.023492633304594928,
+    "entropic": 0.04148372620197387
+  }
+}

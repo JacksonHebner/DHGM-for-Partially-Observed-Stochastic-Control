@@ -1,0 +1,24 @@
+{
+ "what": "from-scratch retrain of LTY G3 belief 0 (same code, seeds, GPU model) against the stored policy results_lty/ckpt_G3_a0.pt",
+ "commands": [
+  "lty_direct_baseline/train.py --bench G3 --anchor 0 --out-dir runs_repro/g3_a0",
+  "lty_direct_baseline/eval_particle.py --bench G3 --anchor 0 --policy runs_repro/g3_a0/policy_final.pt",
+  "lty_direct_baseline/repro_check.py --bench G3 --anchor 0"
+ ],
+ "bench": "G3",
+ "a_i": 0,
+ "params_bitwise": false,
+ "params_max_abs_diff": 5.617728504603292e-14,
+ "losses_bitwise": false,
+ "deploy_bitwise": false,
+ "deploy_max_abs_diff": 2.1316282072803006e-14,
+ "particle_objective_equal": true,
+ "particle_objective": [
+  1.5798588764728545,
+  1.5798588764728545
+ ],
+ "first_differing_epoch_loss": 11,
+ "n_epochs_loss_differs": 1020,
+ "max_rel_loss_diff": 1.93695945218775e-15,
+ "conclusion": "training reproduces to floating-point round-off, not bitwise: epochs 0-10 are bitwise identical, later epochs differ in the last ulp (run-time nondeterminism of the weight-gradient GEMMs over M*N = 131,072 rows); parameters agree to 5.6e-14, deployed per-episode costs to 2.1e-14, LTY's particle objective exactly. Scoring a given checkpoint (deployment, particle objective) is bitwise deterministic (port_check.json)."
+}

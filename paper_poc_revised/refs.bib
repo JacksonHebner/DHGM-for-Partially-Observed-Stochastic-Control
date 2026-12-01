@@ -1,0 +1,665 @@
+% refs.bib -- bibliography for
+%   Cohen, de Feo, Hebner, Sirignano: "Deep Hilbert--Galerkin methods for partially
+%     observed stochastic control".
+% Contains only the entries cited in dhgm_poc_revised.tex.
+% Metadata checked 2026-09-23 against Crossref / publisher / arXiv / PMLR / JMLR /
+% NeurIPS / IJCAI / AAAI / Math-Net.Ru records. Designed to work with plainnat
+% (natbib) and amsplain; requires T1 font encoding for \k{e}.
+% Updated 2026-10-21: pineau2003 pages; hafner2023dreamerv3 now the Nature version.
+% Updated 2026-11-25: uncited entries removed; DOIs rechecked against Crossref, arXiv
+%   preprints against arXiv (none yet published); redundant arXiv notes dropped from
+%   published entries.
+
+% ======================================================================
+% Filtering: foundations
+% ======================================================================
+
+@phdthesis{mortensen1966,
+  author       = {Mortensen, Richard E.},
+  title        = {Optimal Control of Continuous-Time Stochastic Systems},
+  school       = {University of California, Berkeley},
+  year         = {1966}
+}
+
+@phdthesis{duncan1967,
+  author       = {Duncan, Tyrone E.},
+  title        = {Probability Densities for Diffusion Processes with Applications to Nonlinear Filtering Theory and Detection Theory},
+  school       = {Stanford University},
+  year         = {1967}
+}
+
+@article{zakai1969,
+  author       = {Zakai, Moshe},
+  title        = {On the optimal filtering of diffusion processes},
+  journal      = {Zeitschrift f{\"u}r Wahrscheinlichkeitstheorie und Verwandte Gebiete},
+  volume       = {11},
+  number       = {3},
+  pages        = {230--243},
+  year         = {1969},
+  doi          = {10.1007/BF00536382}
+}
+
+@article{krylovrozovskii1977,
+  author       = {Krylov, Nicolai V. and Rozovski{\u\i}, Boris L.},
+  title        = {On the {Cauchy} problem for linear stochastic partial differential equations},
+  journal      = {Izvestiya Akademii Nauk SSSR. Seriya Matematicheskaya},
+  volume       = {41},
+  number       = {6},
+  pages        = {1329--1347},
+  year         = {1977},
+  note         = {English translation: Mathematics of the USSR-Izvestiya 11(6) (1977), 1267--1284, doi:10.1070/IM1977v011n06ABEH001768}
+}
+
+@book{rozovsky2018,
+  author       = {Rozovsky, Boris L. and Lototsky, Sergey V.},
+  title        = {Stochastic Evolution Systems: Linear Theory and Applications to Non-Linear Filtering},
+  edition      = {Second},
+  series       = {Probability Theory and Stochastic Modelling},
+  volume       = {89},
+  publisher    = {Springer},
+  address      = {Cham},
+  year         = {2018},
+  doi          = {10.1007/978-3-319-94893-5}
+}
+
+@book{bain2009,
+  author       = {Bain, Alan and Crisan, Dan},
+  title        = {Fundamentals of Stochastic Filtering},
+  series       = {Stochastic Modelling and Applied Probability},
+  volume       = {60},
+  publisher    = {Springer},
+  address      = {New York},
+  year         = {2009},
+  doi          = {10.1007/978-0-387-76896-0}
+}
+
+@book{cohenelliott2015,
+  author       = {Cohen, Samuel N. and Elliott, Robert J.},
+  title        = {Stochastic Calculus and Applications},
+  edition      = {Second},
+  series       = {Probability and Its Applications},
+  publisher    = {Birkh{\"a}user},
+  address      = {New York},
+  year         = {2015},
+  doi          = {10.1007/978-1-4939-2867-5}
+}
+
+% ======================================================================
+% Finite-dimensional, projection, quantization and particle filters
+% ======================================================================
+
+@article{benes1981,
+  author       = {Bene{\v{s}}, V{\'a}clav E.},
+  title        = {Exact finite-dimensional filters for certain diffusions with nonlinear drift},
+  journal      = {Stochastics},
+  volume       = {5},
+  number       = {1--2},
+  pages        = {65--92},
+  year         = {1981},
+  doi          = {10.1080/17442508108833174}
+}
+
+@article{brigo1999,
+  author       = {Brigo, Damiano and Hanzon, Bernard and Le Gland, Fran{\c{c}}ois},
+  title        = {Approximate nonlinear filtering by projection on exponential manifolds of densities},
+  journal      = {Bernoulli},
+  volume       = {5},
+  number       = {3},
+  pages        = {495--534},
+  year         = {1999},
+  doi          = {10.2307/3318714}
+}
+
+@article{armstrongbrigo2016,
+  author       = {Armstrong, John and Brigo, Damiano},
+  title        = {Nonlinear filtering via stochastic {PDE} projection on mixture manifolds in {$L^2$} direct metric},
+  journal      = {Mathematics of Control, Signals, and Systems},
+  volume       = {28},
+  number       = {1},
+  pages        = {Art.~5},
+  year         = {2016},
+  doi          = {10.1007/s00498-015-0154-1}
+}
+
+@article{pham2005quantization,
+  author       = {Pham, Huy{\^e}n and Runggaldier, Wolfgang J. and Sellami, Afef},
+  title        = {Approximation by quantization of the filter process and applications to optimal stopping problems under partial observation},
+  journal      = {Monte Carlo Methods and Applications},
+  volume       = {11},
+  number       = {1},
+  pages        = {57--81},
+  year         = {2005},
+  doi          = {10.1515/1569396054027283}
+}
+
+@article{pagespham2005,
+  author       = {Pag{\`e}s, Gilles and Pham, Huy{\^e}n},
+  title        = {Optimal quantization methods for nonlinear filtering with discrete-time observations},
+  journal      = {Bernoulli},
+  volume       = {11},
+  number       = {5},
+  pages        = {893--932},
+  year         = {2005},
+  doi          = {10.3150/bj/1130077599}
+}
+
+@article{wonham1964,
+  author       = {Wonham, W. Murray},
+  title        = {Some applications of stochastic differential equations to optimal nonlinear filtering},
+  journal      = {Journal of the Society for Industrial and Applied Mathematics, Series A: Control},
+  volume       = {2},
+  number       = {3},
+  pages        = {347--369},
+  year         = {1964},
+  doi          = {10.1137/0302028}
+}
+
+@article{elliott1994,
+  author       = {Elliott, Robert J.},
+  title        = {Exact adaptive filters for {Markov} chains observed in {Gaussian} noise},
+  journal      = {Automatica},
+  volume       = {30},
+  number       = {9},
+  pages        = {1399--1408},
+  year         = {1994},
+  doi          = {10.1016/0005-1098(94)90004-3}
+}
+
+@article{kushner1967,
+  author       = {Kushner, Harold J.},
+  title        = {Approximations to optimal nonlinear filters},
+  journal      = {IEEE Transactions on Automatic Control},
+  volume       = {12},
+  number       = {5},
+  pages        = {546--556},
+  year         = {1967},
+  doi          = {10.1109/TAC.1967.1098671}
+}
+
+@article{gordon1993,
+  author       = {Gordon, Neil J. and Salmond, David J. and Smith, Adrian F. M.},
+  title        = {Novel approach to nonlinear/non-{Gaussian} {Bayesian} state estimation},
+  journal      = {IEE Proceedings F (Radar and Signal Processing)},
+  volume       = {140},
+  number       = {2},
+  pages        = {107--113},
+  year         = {1993},
+  doi          = {10.1049/ip-f-2.1993.0015}
+}
+
+@book{delmoral2004,
+  author       = {Del Moral, Pierre},
+  title        = {{Feynman}--{Kac} Formulae: Genealogical and Interacting Particle Systems with Applications},
+  series       = {Probability and its Applications},
+  publisher    = {Springer},
+  address      = {New York},
+  year         = {2004},
+  doi          = {10.1007/978-1-4684-9393-1}
+}
+
+@article{crisandoucet2002,
+  author       = {Crisan, Dan and Doucet, Arnaud},
+  title        = {A survey of convergence results on particle filtering methods for practitioners},
+  journal      = {IEEE Transactions on Signal Processing},
+  volume       = {50},
+  number       = {3},
+  pages        = {736--746},
+  year         = {2002},
+  doi          = {10.1109/78.984773}
+}
+
+% ======================================================================
+% Partially observed control
+% ======================================================================
+
+@article{wonham1968,
+  author       = {Wonham, W. Murray},
+  title        = {On the separation theorem of stochastic control},
+  journal      = {SIAM Journal on Control},
+  volume       = {6},
+  number       = {2},
+  pages        = {312--326},
+  year         = {1968},
+  doi          = {10.1137/0306023}
+}
+
+@article{davisvaraiya1973,
+  author       = {Davis, Mark H. A. and Varaiya, Pravin},
+  title        = {Dynamic programming conditions for partially observable stochastic systems},
+  journal      = {SIAM Journal on Control},
+  volume       = {11},
+  number       = {2},
+  pages        = {226--261},
+  year         = {1973},
+  doi          = {10.1137/0311020}
+}
+
+@article{fleming1982,
+  author       = {Fleming, Wendell H. and Pardoux, {\'E}tienne},
+  title        = {Optimal control for partially observed diffusions},
+  journal      = {SIAM Journal on Control and Optimization},
+  volume       = {20},
+  number       = {2},
+  pages        = {261--285},
+  year         = {1982},
+  doi          = {10.1137/0320021}
+}
+
+@book{bensoussan1992,
+  author       = {Bensoussan, Alain},
+  title        = {Stochastic Control of Partially Observable Systems},
+  publisher    = {Cambridge University Press},
+  address      = {Cambridge},
+  year         = {1992},
+  doi          = {10.1017/CBO9780511526503}
+}
+
+@book{liptsershiryaev2001,
+  author       = {Liptser, Robert S. and Shiryaev, Albert N.},
+  title        = {Statistics of Random Processes {II}: Applications},
+  edition      = {Second},
+  publisher    = {Springer},
+  address      = {Berlin},
+  year         = {2001},
+  doi          = {10.1007/978-3-662-10028-8}
+}
+
+@misc{lauriere2026particle,
+  author       = {Lauri{\`e}re, Mathieu and Tan, Xiaolu and Yang, Jiefei},
+  title        = {Particle methods with deep learning for stochastic control under partial observation},
+  year         = {2026},
+  note         = {Preprint, arXiv:2606.09055}
+}
+
+@misc{bayer-naamia-vonschwerin-tempone,
+  author       = {Bayer, Christian and Ben Naamia, Saifeddine and von Schwerin, Erik and Tempone, Ra{\'u}l},
+  title        = {{Hamiltonian} potential optimization for partially observed stochastic optimal control},
+  year         = {2026},
+  note         = {Preprint, arXiv:2611.26295}
+}
+
+% ======================================================================
+% Infinite-dimensional HJB equations and viscosity solutions
+% ======================================================================
+
+@article{lions1988,
+  author       = {Lions, Pierre-Louis},
+  title        = {Viscosity solutions of fully nonlinear second-order equations and optimal stochastic control in infinite dimensions. {Part I}: {The} case of bounded stochastic evolutions},
+  journal      = {Acta Mathematica},
+  volume       = {161},
+  pages        = {243--278},
+  year         = {1988},
+  doi          = {10.1007/BF02392299}
+}
+
+@incollection{lions1989partII,
+  author       = {Lions, Pierre-Louis},
+  title        = {Viscosity solutions of fully nonlinear second-order equations and optimal stochastic control in infinite dimensions. {Part II}: {Optimal} control of {Zakai's} equation},
+  booktitle    = {Stochastic Partial Differential Equations and Applications {II}},
+  editor       = {Da Prato, Giuseppe and Tubaro, Luciano},
+  series       = {Lecture Notes in Mathematics},
+  volume       = {1390},
+  pages        = {147--170},
+  publisher    = {Springer},
+  address      = {Berlin},
+  year         = {1989},
+  doi          = {10.1007/BFb0083943}
+}
+
+@article{crandall1992,
+  author       = {Crandall, Michael G. and Ishii, Hitoshi and Lions, Pierre-Louis},
+  title        = {User's guide to viscosity solutions of second order partial differential equations},
+  journal      = {Bulletin of the American Mathematical Society},
+  volume       = {27},
+  number       = {1},
+  pages        = {1--67},
+  year         = {1992},
+  doi          = {10.1090/S0273-0979-1992-00266-5}
+}
+
+@article{gozzi2000,
+  author       = {Gozzi, Fausto and {\'S}wi{\k{e}}ch, Andrzej},
+  title        = {{Hamilton}--{Jacobi}--{Bellman} equations for the optimal control of the {Duncan}--{Mortensen}--{Zakai} equation},
+  journal      = {Journal of Functional Analysis},
+  volume       = {172},
+  number       = {2},
+  pages        = {466--510},
+  year         = {2000},
+  doi          = {10.1006/jfan.2000.3562}
+}
+
+@book{fabbri2017,
+  author       = {Fabbri, Giorgio and Gozzi, Fausto and {\'S}wi{\k{e}}ch, Andrzej},
+  title        = {Stochastic Optimal Control in Infinite Dimension: Dynamic Programming and {HJB} Equations},
+  series       = {Probability Theory and Stochastic Modelling},
+  volume       = {82},
+  publisher    = {Springer},
+  address      = {Cham},
+  year         = {2017},
+  doi          = {10.1007/978-3-319-53067-3},
+  note         = {With a contribution by Marco Fuhrman and Gianmario Tessitore}
+}
+
+% ======================================================================
+% Probability, optimal transport and statistics
+% ======================================================================
+
+@book{karatzasshreve1991,
+  author       = {Karatzas, Ioannis and Shreve, Steven E.},
+  title        = {Brownian Motion and Stochastic Calculus},
+  edition      = {Second},
+  series       = {Graduate Texts in Mathematics},
+  volume       = {113},
+  publisher    = {Springer},
+  address      = {New York},
+  year         = {1991},
+  doi          = {10.1007/978-1-4612-0949-2}
+}
+
+@book{santambrogio2015,
+  author       = {Santambrogio, Filippo},
+  title        = {Optimal Transport for Applied Mathematicians: Calculus of Variations, {PDEs}, and Modeling},
+  series       = {Progress in Nonlinear Differential Equations and Their Applications},
+  volume       = {87},
+  publisher    = {Birkh{\"a}user},
+  address      = {Cham},
+  year         = {2015},
+  doi          = {10.1007/978-3-319-20828-2}
+}
+
+@article{liero2018,
+  author       = {Liero, Matthias and Mielke, Alexander and Savar{\'e}, Giuseppe},
+  title        = {Optimal entropy-transport problems and a new {Hellinger}--{Kantorovich} distance between positive measures},
+  journal      = {Inventiones Mathematicae},
+  volume       = {211},
+  number       = {3},
+  pages        = {969--1117},
+  year         = {2018},
+  doi          = {10.1007/s00222-017-0759-8}
+}
+
+@article{chizat2018,
+  author       = {Chizat, L{\'e}na{\"i}c and Peyr{\'e}, Gabriel and Schmitzer, Bernhard and Vialard, Fran{\c{c}}ois-Xavier},
+  title        = {An interpolating distance between optimal transport and {Fisher}--{Rao} metrics},
+  journal      = {Foundations of Computational Mathematics},
+  volume       = {18},
+  number       = {1},
+  pages        = {1--44},
+  year         = {2018},
+  doi          = {10.1007/s10208-016-9331-y}
+}
+
+@article{hosking1990,
+  author       = {Hosking, Jonathan R. M.},
+  title        = {{L}-moments: Analysis and estimation of distributions using linear combinations of order statistics},
+  journal      = {Journal of the Royal Statistical Society. Series B (Methodological)},
+  volume       = {52},
+  number       = {1},
+  pages        = {105--124},
+  year         = {1990},
+  doi          = {10.1111/j.2517-6161.1990.tb01775.x}
+}
+
+% ======================================================================
+% Numerical methods for stochastic control and PDEs
+% ======================================================================
+
+@book{kushnerdupuis2001,
+  author       = {Kushner, Harold J. and Dupuis, Paul},
+  title        = {Numerical Methods for Stochastic Control Problems in Continuous Time},
+  edition      = {Second},
+  series       = {Applications of Mathematics},
+  volume       = {24},
+  publisher    = {Springer},
+  address      = {New York},
+  year         = {2001},
+  doi          = {10.1007/978-1-4613-0007-6}
+}
+
+@article{ehanjentzen2017,
+  author       = {E, Weinan and Han, Jiequn and Jentzen, Arnulf},
+  title        = {Deep learning-based numerical methods for high-dimensional parabolic partial differential equations and backward stochastic differential equations},
+  journal      = {Communications in Mathematics and Statistics},
+  volume       = {5},
+  number       = {4},
+  pages        = {349--380},
+  year         = {2017},
+  doi          = {10.1007/s40304-017-0117-6}
+}
+
+@article{han2018,
+  author       = {Han, Jiequn and Jentzen, Arnulf and E, Weinan},
+  title        = {Solving high-dimensional partial differential equations using deep learning},
+  journal      = {Proceedings of the National Academy of Sciences of the USA},
+  volume       = {115},
+  number       = {34},
+  pages        = {8505--8510},
+  year         = {2018},
+  doi          = {10.1073/pnas.1718942115}
+}
+
+@article{sirignano2018dgm,
+  author       = {Sirignano, Justin and Spiliopoulos, Konstantinos},
+  title        = {{DGM}: {A} deep learning algorithm for solving partial differential equations},
+  journal      = {Journal of Computational Physics},
+  volume       = {375},
+  pages        = {1339--1364},
+  year         = {2018},
+  doi          = {10.1016/j.jcp.2018.08.029}
+}
+
+@article{raissi2019,
+  author       = {Raissi, Maziar and Perdikaris, Paris and Karniadakis, George Em},
+  title        = {Physics-informed neural networks: {A} deep learning framework for solving forward and inverse problems involving nonlinear partial differential equations},
+  journal      = {Journal of Computational Physics},
+  volume       = {378},
+  pages        = {686--707},
+  year         = {2019},
+  doi          = {10.1016/j.jcp.2018.10.045}
+}
+
+@article{beck2021splitting,
+  author       = {Beck, Christian and Becker, Sebastian and Cheridito, Patrick and Jentzen, Arnulf and Neufeld, Ariel},
+  title        = {Deep splitting method for parabolic {PDEs}},
+  journal      = {SIAM Journal on Scientific Computing},
+  volume       = {43},
+  number       = {5},
+  pages        = {A3135--A3154},
+  year         = {2021},
+  doi          = {10.1137/19M1297919}
+}
+
+@article{alaradi2022dgm,
+  author       = {Al-Aradi, Ali and Correia, Adolfo and Jardim, Gabriel and de Freitas Naiff, Danilo and Saporito, Yuri F.},
+  title        = {Extensions of the deep {Galerkin} method},
+  journal      = {Applied Mathematics and Computation},
+  volume       = {430},
+  pages        = {Art.~127287},
+  year         = {2022},
+  doi          = {10.1016/j.amc.2022.127287}
+}
+
+@misc{cohendefeo2026hgno,
+  author       = {Cohen, Samuel N. and de Feo, Filippo and Hebner, Jackson and Sirignano, Justin},
+  title        = {Deep {Hilbert}--{Galerkin} methods for infinite-dimensional {PDEs} and optimal control},
+  year         = {2026},
+  note         = {Preprint, arXiv:2603.19463}
+}
+
+@misc{cohen2025actorcritic,
+  author       = {Cohen, Samuel N. and Hebner, Jackson and Jiang, Deqing and Sirignano, Justin},
+  title        = {Neural actor--critic methods for {Hamilton}--{Jacobi}--{Bellman} {PDEs}: Asymptotic analysis and numerical studies},
+  year         = {2025},
+  note         = {Preprint, arXiv:2507.06428}
+}
+
+@misc{webb2026dsgnar,
+  author       = {Webb, Joseph and Jerad, Sadok and Cartis, Coralia},
+  title        = {An optimisation framework for the well-conditioned training of physics-informed neural networks},
+  year         = {2026},
+  note         = {Preprint, arXiv:2607.02194}
+}
+
+@inproceedings{sitzmann2020siren,
+  author       = {Sitzmann, Vincent and Martel, Julien N. P. and Bergman, Alexander W. and Lindell, David B. and Wetzstein, Gordon},
+  title        = {Implicit neural representations with periodic activation functions},
+  booktitle    = {Advances in Neural Information Processing Systems},
+  volume       = {33},
+  pages        = {7462--7473},
+  publisher    = {Curran Associates, Inc.},
+  year         = {2020}
+}
+
+@article{hornik1991,
+  author       = {Hornik, Kurt},
+  title        = {Approximation capabilities of multilayer feedforward networks},
+  journal      = {Neural Networks},
+  volume       = {4},
+  number       = {2},
+  pages        = {251--257},
+  year         = {1991},
+  doi          = {10.1016/0893-6080(91)90009-T}
+}
+
+% ======================================================================
+% POMDPs and reinforcement learning
+% ======================================================================
+
+@article{kaelbling1998,
+  author       = {Kaelbling, Leslie Pack and Littman, Michael L. and Cassandra, Anthony R.},
+  title        = {Planning and acting in partially observable stochastic domains},
+  journal      = {Artificial Intelligence},
+  volume       = {101},
+  number       = {1--2},
+  pages        = {99--134},
+  year         = {1998},
+  doi          = {10.1016/S0004-3702(98)00023-X}
+}
+
+@inproceedings{littman1995qmdp,
+  author       = {Littman, Michael L. and Cassandra, Anthony R. and Kaelbling, Leslie Pack},
+  title        = {Learning policies for partially observable environments: {Scaling} up},
+  booktitle    = {Proceedings of the Twelfth International Conference on Machine Learning ({ICML})},
+  pages        = {362--370},
+  publisher    = {Morgan Kaufmann},
+  year         = {1995},
+  doi          = {10.1016/B978-1-55860-377-6.50052-9}
+}
+
+@inproceedings{pineau2003,
+  author       = {Pineau, Joelle and Gordon, Geoffrey and Thrun, Sebastian},
+  title        = {Point-based value iteration: {An} anytime algorithm for {POMDPs}},
+  booktitle    = {Proceedings of the Eighteenth International Joint Conference on Artificial Intelligence ({IJCAI})},
+  pages        = {1025--1032},
+  year         = {2003}
+}
+
+@article{roy2005belief,
+  author       = {Roy, Nicholas and Gordon, Geoffrey J. and Thrun, Sebastian},
+  title        = {Finding approximate {POMDP} solutions through belief compression},
+  journal      = {Journal of Artificial Intelligence Research},
+  volume       = {23},
+  pages        = {1--40},
+  year         = {2005},
+  doi          = {10.1613/jair.1496}
+}
+
+@article{porta2006,
+  author       = {Porta, Josep M. and Vlassis, Nikos and Spaan, Matthijs T. J. and Poupart, Pascal},
+  title        = {Point-based value iteration for continuous {POMDPs}},
+  journal      = {Journal of Machine Learning Research},
+  volume       = {7},
+  number       = {83},
+  pages        = {2329--2367},
+  year         = {2006}
+}
+
+@inproceedings{silver2010,
+  author       = {Silver, David and Veness, Joel},
+  title        = {{Monte-Carlo} planning in large {POMDPs}},
+  booktitle    = {Advances in Neural Information Processing Systems},
+  volume       = {23},
+  pages        = {2164--2172},
+  publisher    = {Curran Associates, Inc.},
+  year         = {2010}
+}
+
+@inproceedings{sunberg2018pomcpow,
+  author       = {Sunberg, Zachary and Kochenderfer, Mykel},
+  title        = {Online algorithms for {POMDPs} with continuous state, action, and observation spaces},
+  booktitle    = {Proceedings of the Twenty-Eighth International Conference on Automated Planning and Scheduling ({ICAPS})},
+  pages        = {259--263},
+  publisher    = {AAAI Press},
+  year         = {2018},
+  doi          = {10.1609/icaps.v28i1.13882}
+}
+
+@inproceedings{hausknecht2015,
+  author       = {Hausknecht, Matthew and Stone, Peter},
+  title        = {Deep recurrent {Q}-learning for partially observable {MDPs}},
+  booktitle    = {Sequential Decision Making for Intelligent Agents: Papers from the {AAAI} 2015 Fall Symposium},
+  pages        = {29--37},
+  publisher    = {AAAI Press},
+  year         = {2015}
+}
+
+@inproceedings{igl2018,
+  author       = {Igl, Maximilian and Zintgraf, Luisa and Le, Tuan Anh and Wood, Frank and Whiteson, Shimon},
+  title        = {Deep variational reinforcement learning for {POMDPs}},
+  booktitle    = {Proceedings of the 35th International Conference on Machine Learning ({ICML})},
+  series       = {Proceedings of Machine Learning Research},
+  volume       = {80},
+  pages        = {2117--2126},
+  publisher    = {PMLR},
+  year         = {2018}
+}
+
+@inproceedings{ni2022,
+  author       = {Ni, Tianwei and Eysenbach, Benjamin and Salakhutdinov, Ruslan},
+  title        = {Recurrent model-free {RL} can be a strong baseline for many {POMDPs}},
+  booktitle    = {Proceedings of the 39th International Conference on Machine Learning ({ICML})},
+  series       = {Proceedings of Machine Learning Research},
+  volume       = {162},
+  pages        = {16691--16723},
+  publisher    = {PMLR},
+  year         = {2022}
+}
+
+@inproceedings{haarnoja2018sac,
+  author       = {Haarnoja, Tuomas and Zhou, Aurick and Abbeel, Pieter and Levine, Sergey},
+  title        = {Soft actor-critic: {Off}-policy maximum entropy deep reinforcement learning with a stochastic actor},
+  booktitle    = {Proceedings of the 35th International Conference on Machine Learning ({ICML})},
+  series       = {Proceedings of Machine Learning Research},
+  volume       = {80},
+  pages        = {1861--1870},
+  publisher    = {PMLR},
+  year         = {2018}
+}
+
+@misc{schulman2017ppo,
+  author       = {Schulman, John and Wolski, Filip and Dhariwal, Prafulla and Radford, Alec and Klimov, Oleg},
+  title        = {Proximal policy optimization algorithms},
+  year         = {2017},
+  note         = {Preprint, arXiv:1707.06347}
+}
+
+@article{raffin2021sb3,
+  author       = {Raffin, Antonin and Hill, Ashley and Gleave, Adam and Kanervisto, Anssi and Ernestus, Maximilian and Dormann, Noah},
+  title        = {{Stable-Baselines3}: {Reliable} reinforcement learning implementations},
+  journal      = {Journal of Machine Learning Research},
+  volume       = {22},
+  number       = {268},
+  pages        = {1--8},
+  year         = {2021}
+}
+
+@article{hafner2023dreamerv3,
+  author       = {Hafner, Danijar and Pasukonis, Jurgis and Ba, Jimmy and Lillicrap, Timothy},
+  title        = {Mastering diverse control tasks through world models},
+  journal      = {Nature},
+  volume       = {640},
+  number       = {8059},
+  pages        = {647--653},
+  year         = {2025},
+  doi          = {10.1038/s41586-025-08744-2}
+}

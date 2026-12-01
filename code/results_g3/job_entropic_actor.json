@@ -1,0 +1,179 @@
+[
+  {
+    "actor_gap_mean": 0.009348311119167504,
+    "actor_gap_q95": 0.03497936824598421,
+    "residual_rms_exactmin": 0.3384970406880682,
+    "actor_target_mae": 0.017866543843755717,
+    "residual_rms": 0.3035860502933065,
+    "residual_q95_weighted": 0.1696880458526302,
+    "T": 1.0,
+    "cost_regime": 5,
+    "mass_range": [
+      1.0,
+      1.0
+    ],
+    "mean_range": [
+      -2.0,
+      2.0
+    ],
+    "input_standardization": "none",
+    "eval_mass_range": [
+      1.0,
+      1.0
+    ],
+    "eval_mean_range": [
+      -2.0,
+      2.0
+    ],
+    "eval_K_max": 10,
+    "lift_kwargs": {
+      "L": 20.0,
+      "n_grid": 4000
+    },
+    "lift_kwargs_resolved": {
+      "p": 40,
+      "a_lo": -10.0,
+      "a_hi": 10.0,
+      "s": 0.75,
+      "delta": 0.05,
+      "eta": 1e-12,
+      "L": 20.0,
+      "n_grid": 4000,
+      "chunk": 4096
+    },
+    "peak_gpu_mem_train_gib": 26.593860149383545,
+    "peak_gpu_mem_reserved_train_gib": 28.341796875,
+    "lifting": "entropic",
+    "benchmark": "G3",
+    "p": 40,
+    "width": 128,
+    "depth": 3,
+    "seed": 0,
+    "homogeneous": true,
+    "inner": "actor-dsgnar",
+    "model_kwargs": {
+      "gamma": 0.1
+    },
+    "actor_backend_generation": "double-dsgnar-v1",
+    "optimizer": "dsgnar",
+    "n_colloc": 75000,
+    "training_wall_s": 2719.1451409140136,
+    "critic_solves": 9,
+    "actor_solves": 8,
+    "critic_optimizer": "dsgnar",
+    "actor_optimizer": "dsgnar",
+    "critic_dsgnar_steps": 664,
+    "actor_dsgnar_steps": 506,
+    "actor_sketch_schedule": [
+      3500,
+      3500,
+      3500,
+      3500,
+      3500,
+      3500,
+      7000,
+      7000
+    ],
+    "actor_round_diagnostics": [
+      {
+        "round": 1,
+        "sketch": 3500,
+        "train_target_raw_mae": 0.018851293393427105,
+        "train_target_mae": 0.01686086550450552,
+        "heldout_target_mae": 0.017288581797533113,
+        "heldout_hamiltonian_gap_mean": 0.011307810555851894,
+        "heldout_hamiltonian_gap_q95": 0.045542735063258157,
+        "heldout_policy_drift_mae": 0.6820556758709545
+      },
+      {
+        "round": 2,
+        "sketch": 3500,
+        "train_target_raw_mae": 0.017793916921394107,
+        "train_target_mae": 0.0164130752040137,
+        "heldout_target_mae": 0.016565536433133715,
+        "heldout_hamiltonian_gap_mean": 0.008216785832249994,
+        "heldout_hamiltonian_gap_q95": 0.03043430401381005,
+        "heldout_policy_drift_mae": 0.1015060277069394
+      },
+      {
+        "round": 3,
+        "sketch": 3500,
+        "train_target_raw_mae": 0.01765842098346224,
+        "train_target_mae": 0.016301887817695846,
+        "heldout_target_mae": 0.01624450328972152,
+        "heldout_hamiltonian_gap_mean": 0.008196277913973031,
+        "heldout_hamiltonian_gap_q95": 0.03191947363228195,
+        "heldout_policy_drift_mae": 0.010951335466148213
+      },
+      {
+        "round": 4,
+        "sketch": 3500,
+        "train_target_raw_mae": 0.018204484182093066,
+        "train_target_mae": 0.016764935042132337,
+        "heldout_target_mae": 0.01670737336414379,
+        "heldout_hamiltonian_gap_mean": 0.00803103385014877,
+        "heldout_hamiltonian_gap_q95": 0.03210217142508176,
+        "heldout_policy_drift_mae": 0.006377512689739778
+      },
+      {
+        "round": 5,
+        "sketch": 3500,
+        "train_target_raw_mae": 0.018072495783271345,
+        "train_target_mae": 0.016611012787614177,
+        "heldout_target_mae": 0.016449237915674098,
+        "heldout_hamiltonian_gap_mean": 0.008284356955747271,
+        "heldout_hamiltonian_gap_q95": 0.03143182793365829,
+        "heldout_policy_drift_mae": 0.00560086188765895
+      },
+      {
+        "round": 6,
+        "sketch": 3500,
+        "train_target_raw_mae": 0.018564745771095324,
+        "train_target_mae": 0.017172709862146928,
+        "heldout_target_mae": 0.016658596147029706,
+        "heldout_hamiltonian_gap_mean": 0.008077079537400311,
+        "heldout_hamiltonian_gap_q95": 0.03335029820508254,
+        "heldout_policy_drift_mae": 0.004750499960456843
+      },
+      {
+        "round": 7,
+        "sketch": 7000,
+        "train_target_raw_mae": 0.01806757201246993,
+        "train_target_mae": 0.01672270529422348,
+        "heldout_target_mae": 0.016565547052692604,
+        "heldout_hamiltonian_gap_mean": 0.007690775998197788,
+        "heldout_hamiltonian_gap_q95": 0.02865006948924734,
+        "heldout_policy_drift_mae": 0.0076727851825416915
+      },
+      {
+        "round": 8,
+        "sketch": 7000,
+        "train_target_raw_mae": 0.0181981827560817,
+        "train_target_mae": 0.016851212907554054,
+        "heldout_target_mae": 0.016800024546105914,
+        "heldout_hamiltonian_gap_mean": 0.007688953467110569,
+        "heldout_hamiltonian_gap_q95": 0.031072978210985733,
+        "heldout_policy_drift_mae": 0.007731623655340872
+      }
+    ],
+    "actor_critic_schedule": {
+      "actor_updates": 8,
+      "critic_solves": 9,
+      "small_rounds": 6,
+      "pair_sketches": [
+        3500,
+        3500,
+        3500,
+        3500,
+        3500,
+        3500,
+        7000,
+        7000
+      ],
+      "closing_critic_sketch": 7000,
+      "n_colloc_per_solve": 75000
+    },
+    "dsgnar_steps": 1170,
+    "dsgnar_final_loss": 0.009219994688781463
+  }
+]

@@ -1,0 +1,69 @@
+[
+  {
+    "residual_rms": 0.0003680708676412543,
+    "residual_q95_weighted": 0.0001966966499394778,
+    "residual_at_truth_rms": 1.2830285222763023e-15,
+    "value_mean_rel_err": 2.10092567931808e-06,
+    "value_q95_rel_err": 6.92358523841414e-06,
+    "value_mean_abs": 5.82219223527397,
+    "T": 1.0,
+    "cost_regime": 5,
+    "mass_range": [
+      1.0,
+      1.0
+    ],
+    "mean_range": [
+      -2.0,
+      2.0
+    ],
+    "input_standardization": "none",
+    "eval_mass_range": [
+      1.0,
+      1.0
+    ],
+    "eval_mean_range": [
+      -2.0,
+      2.0
+    ],
+    "eval_K_max": 10,
+    "lift_kwargs": {
+      "p": 32,
+      "L": 20.0,
+      "n_grid": 3000
+    },
+    "lift_kwargs_resolved": {
+      "p": 32,
+      "delta": 1.0,
+      "L": 20.0,
+      "n_grid": 3000
+    },
+    "peak_gpu_mem_train_gib": 15.59963083267212,
+    "peak_gpu_mem_reserved_train_gib": 16.60546875,
+    "lifting": "hermite",
+    "benchmark": "G1",
+    "p": 32,
+    "width": 128,
+    "depth": 3,
+    "seed": 0,
+    "homogeneous": true,
+    "inner": "exact",
+    "model_kwargs": {
+      "gamma": 0.1
+    },
+    "actor_backend_generation": null,
+    "optimizer": "dsgnar",
+    "n_colloc": 75000,
+    "training_wall_s": 428.14565989212133,
+    "critic_solves": 1,
+    "actor_solves": 0,
+    "critic_optimizer": "dsgnar",
+    "actor_optimizer": null,
+    "critic_dsgnar_steps": 103,
+    "actor_dsgnar_steps": 0,
+    "actor_sketch_schedule": [],
+    "actor_round_diagnostics": [],
+    "actor_critic_schedule": null,
+    "dsgnar_steps": 103,
+    "dsgnar_final_loss": 1.6226287009419792e-08
+  }
+]

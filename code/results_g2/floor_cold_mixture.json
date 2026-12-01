@@ -1,0 +1,50 @@
+[
+  {
+    "floor_mean_rel_err": 0.00020303527207418695,
+    "floor_q95_rel_err": 0.0002820537698885607,
+    "floor_E_abs_V_ref": 3.551719406298281,
+    "optimizer": "dsgnar",
+    "n_colloc": 75000,
+    "supervised_target": "V=G+(T-t)N",
+    "dsgnar_residual_sketch": 7000,
+    "dsgnar_parameter_sketch": 7000,
+    "eval_seed": 1234,
+    "eval_K_max": 1,
+    "mean_range": [
+      -2.0,
+      2.0
+    ],
+    "mass_range": [
+      1.0,
+      1.0
+    ],
+    "input_standardization": "none",
+    "eval_mean_range": [
+      -2.0,
+      2.0
+    ],
+    "eval_mass_range": [
+      1.0,
+      1.0
+    ],
+    "dsgnar_steps": 117,
+    "dsgnar_final_loss": 9.342193764359896e-08,
+    "lifting": "mixture",
+    "benchmark": "G2-floor",
+    "p": 40,
+    "seed": 0,
+    "width": 128,
+    "depth": 3,
+    "T": 1.0,
+    "cost_regime": 5,
+    "lift_kwargs": {},
+    "lift_kwargs_resolved": {
+      "p": 40,
+      "a_lo": -10.0,
+      "a_hi": 10.0,
+      "s": 0.5,
+      "n_gh": 2400
+    },
+    "floor_ckpt": "results_g2/floor_ckpt_cold_mixture.pt"
+  }
+]

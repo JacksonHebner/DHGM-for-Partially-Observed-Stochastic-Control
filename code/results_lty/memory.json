@@ -1,0 +1,58 @@
+{
+ "N": 1024,
+ "dtype": "float64",
+ "device": "NVIDIA H100 NVL",
+ "torch": "2.8.0+cu126",
+ "benchmarks": {
+  "G2": {
+   "euler_steps": 500,
+   "decisions": 100,
+   "full_graph_gb_M4": 0.348,
+   "full_graph_gb_M8": 0.631,
+   "full_graph_gb_M128": 9.121000000000002,
+   "bytes_per_particle_step": 148.37350400000003,
+   "production_gb": 0.943,
+   "production_s_per_epoch": 0.184
+  },
+  "G3": {
+   "euler_steps": 500,
+   "decisions": 100,
+   "full_graph_gb_M4": 0.348,
+   "full_graph_gb_M8": 0.631,
+   "full_graph_gb_M128": 9.121000000000002,
+   "bytes_per_particle_step": 148.37350400000003,
+   "production_gb": 0.926,
+   "production_s_per_epoch": 0.1483
+  },
+  "A2": {
+   "euler_steps": 2500,
+   "decisions": 500,
+   "full_graph_gb_M4": 2.1,
+   "full_graph_gb_M8": 4.112,
+   "full_graph_gb_M128": 64.472,
+   "bytes_per_particle_step": 210.9734912,
+   "production_gb": 2.933,
+   "production_s_per_epoch": 1.3947500000000002
+  },
+  "B2": {
+   "euler_steps": 1500,
+   "decisions": 300,
+   "full_graph_gb_M4": 1.01,
+   "full_graph_gb_M8": 1.943,
+   "full_graph_gb_M128": 29.933000000000003,
+   "bytes_per_particle_step": 163.053568,
+   "production_gb": 1.928,
+   "production_s_per_epoch": 0.5289
+  },
+  "M2": {
+   "euler_steps": 1500,
+   "decisions": 300,
+   "full_graph_gb_M4": 1.931,
+   "full_graph_gb_M8": 3.785,
+   "full_graph_gb_M128": 59.405,
+   "bytes_per_particle_step": 324.00998400000003,
+   "production_gb": 3.516,
+   "production_s_per_epoch": 0.8281000000000001
+  }
+ }
+}

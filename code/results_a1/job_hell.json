@@ -1,0 +1,69 @@
+[
+  {
+    "residual_rms": 0.04889055326484206,
+    "residual_q95_weighted": 0.043117241590715547,
+    "T": 5.0,
+    "cost_regime": 5,
+    "mass_range": [
+      1.0,
+      1.0
+    ],
+    "mean_range": [
+      -3.0,
+      3.0
+    ],
+    "input_standardization": "none",
+    "eval_mass_range": [
+      1.0,
+      1.0
+    ],
+    "eval_mean_range": [
+      -2.0,
+      2.0
+    ],
+    "eval_K_max": 10,
+    "lift_kwargs": {
+      "L": 20.0,
+      "n_grid": 4000
+    },
+    "lift_kwargs_resolved": {
+      "p": 40,
+      "a_lo": -10.0,
+      "a_hi": 10.0,
+      "s": 0.75,
+      "delta": 0.05,
+      "eta": 1e-12,
+      "L": 20.0,
+      "n_grid": 4000,
+      "chunk": 4096
+    },
+    "peak_gpu_mem_train_gib": 16.02176809310913,
+    "peak_gpu_mem_reserved_train_gib": 17.4296875,
+    "lifting": "hell",
+    "benchmark": "A1",
+    "p": 40,
+    "width": 128,
+    "depth": 3,
+    "seed": 0,
+    "homogeneous": true,
+    "inner": "exact",
+    "model_kwargs": {
+      "gamma": 0.1
+    },
+    "actor_backend_generation": null,
+    "optimizer": "dsgnar",
+    "n_colloc": 75000,
+    "training_wall_s": 425.75172863691114,
+    "critic_solves": 1,
+    "actor_solves": 0,
+    "critic_optimizer": "dsgnar",
+    "actor_optimizer": null,
+    "critic_dsgnar_steps": 95,
+    "actor_dsgnar_steps": 0,
+    "actor_sketch_schedule": [],
+    "actor_round_diagnostics": [],
+    "actor_critic_schedule": null,
+    "dsgnar_steps": 95,
+    "dsgnar_final_loss": 0.0007229000081536505
+  }
+]

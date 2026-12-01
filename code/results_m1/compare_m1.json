@@ -1,0 +1,58 @@
+{
+  "cost_regime": 5,
+  "reference": "results_m1/m1_reference.npz",
+  "reference_scheme": "heun-cfl0.3+richardson(h,h/2)",
+  "reference_cost_regime": 5,
+  "n_val": 16384,
+  "T": 3.0,
+  "eval_measure": {
+    "K_max": 10,
+    "mass_lo": 1.0,
+    "mass_hi": 1.0,
+    "mean_lo": -2.0,
+    "mean_hi": 2.0,
+    "sd_lo": 0.2,
+    "sd_hi": 2.0,
+    "y_sd": 2.5
+  },
+  "E_abs_V_ref": 8.191629127552481,
+  "E_abs_V_ref_k1": 8.196596354012843,
+  "liftings": {
+    "hermite2": {
+      "residual_rms_common": 0.01038051528591398,
+      "ref_mean_rel_err": 6.55400152225287e-06,
+      "ref_q95_rel_err": 1.6161518534996178e-05,
+      "k1_mean_rel_err": 1.3697879823257175e-05,
+      "k1_q95_rel_err": 3.789070037804306e-05
+    },
+    "mixture2": {
+      "residual_rms_common": 0.031871084406177155,
+      "ref_mean_rel_err": 0.0007976050592176083,
+      "ref_q95_rel_err": 0.001483316972840472,
+      "k1_mean_rel_err": 0.0007879736138508155,
+      "k1_q95_rel_err": 0.0016883474079566912
+    },
+    "cdf2": {
+      "residual_rms_common": 0.058715275491882296,
+      "ref_mean_rel_err": 0.004307523478120369,
+      "ref_q95_rel_err": 0.007955711740086696,
+      "k1_mean_rel_err": 0.004213758221454384,
+      "k1_q95_rel_err": 0.008689387462833766
+    }
+  },
+  "agreement": {
+    "E_abs_Vbar": 8.17785586711536,
+    "pairwise_mean_rel": {
+      "hermite2|mixture2": 0.0007966488052550631,
+      "hermite2|cdf2": 0.004312179542631167,
+      "mixture2|cdf2": 0.0035549108821704297
+    },
+    "max_pairwise_mean_rel": 0.004312179542631167,
+    "rms_dev_from_panel_mean": {
+      "hermite2": 0.0019275417451472391,
+      "mixture2": 0.0011718814808906843,
+      "cdf2": 0.0030538722782690628
+    },
+    "panel_spread_rel": 0.0021920203220256334
+  }
+}

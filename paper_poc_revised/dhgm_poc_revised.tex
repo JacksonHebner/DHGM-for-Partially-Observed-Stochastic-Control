@@ -1,0 +1,1367 @@
+\pdfoutput=1
+% Deep Hilbert--Galerkin methods for partially observed stochastic control
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage[section]{placeins}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+\usepackage[round,authoryear]{natbib}
+\PassOptionsToPackage{hyphens}{url}% let long URLs break after hyphens
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{aliascnt}
+\usepackage[capitalize,nameinlink]{cleveref}
+\captionsetup{font=small,labelfont=bf}
+
+\crefname{assumption}{Assumption}{Assumptions}
+
+\newtheorem{theorem}{Theorem}[section]
+% Environments sharing the theorem counter get an alias counter, so \cref prints their own names on every TeX version.
+\newcommand{\sharedtheorem}[2]{\newaliascnt{#1}{theorem}\newtheorem{#1}[#1]{#2}\aliascntresetthe{#1}}
+\sharedtheorem{proposition}{Proposition}
+\sharedtheorem{lemma}{Lemma}
+\sharedtheorem{corollary}{Corollary}
+\sharedtheorem{assumption}{Assumption}
+\theoremstyle{definition}
+\sharedtheorem{definition}{Definition}
+\sharedtheorem{example}{Example}
+\theoremstyle{remark}
+\sharedtheorem{remark}{Remark}
+
+% ---------- shared notation ----------
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\cH}{\mathcal{H}}          % belief state space L^2_gamma x R^m
+\newcommand{\cL}{\mathcal{L}}          % signal generator
+\newcommand{\cM}{\mathcal{M}}          % observation (noise) operators
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cU}{\mathcal{U}}          % control processes
+\newcommand{\Uset}{U}                  % compact action set
+\newcommand{\Ybar}{\bar Y}             % normalized observation
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\diver}{\operatorname{div}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+\newif\ifcomments
+\commentstrue   % change to \commentsfalse to hide all comments
+\newcommand{\jh}[1]{\ifcomments{\color{red}[JH: #1]}\fi}
+\newcommand{\red}[1]{\textcolor{red}{#1}}
+
+% ---------- numbers generated from the saved results ----------
+% \res{key} prints a number defined in tables_poc.tex by \defres{key}{value};
+% an undefined key prints a visible marker and a warning.
+\makeatletter
+\newcommand{\defres}[2]{\expandafter\def\csname res@#1\endcsname{#2}}
+\newcommand{\res}[1]{\ifcsname res@#1\endcsname\csname res@#1\endcsname\else\textbf{??#1??}\PackageWarning{results}{Undefined result key #1}\fi}
+\makeatother
+\input{tables_poc}
+
+\title{Deep Hilbert--Galerkin Methods for\\ Partially Observed Stochastic Control}
+\author{Jackson Hebner\thanks{Lead and corresponding author; Mathematical Institute, University of Oxford. Email: \texttt{hebner@maths.ox.ac.uk}.}
+\and Samuel N. Cohen\thanks{Mathematical Institute, University of Oxford. Email: \texttt{samuel.cohen@maths.ox.ac.uk}.}
+\and Filippo de Feo\thanks{Institut f\"ur Mathematik, Technische Universit\"at Berlin. Email: \texttt{defeo@math.tu-berlin.de}.}
+\and Justin Sirignano\thanks{Mathematical Institute, University of Oxford. Email: \texttt{justin.sirignano@maths.ox.ac.uk}.}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+% ====================================================================
+% abstract
+% ====================================================================
+\begin{abstract}
+We develop a deep Hilbert--Galerkin method (DHGM) for partially observed stochastic control problems (i.e.~partially observed Markov decision processes with continuous time and state spaces). These problems frequently arise in fields such as engineering, finance, and statistics, and represent situations where latent (signal) variables of interest to the controller can only be inferred from noisy observations. In general, the conditional distribution of the signal does not admit any finite-dimensional structure, leading to an inherently infinite-dimensional optimization problem on the space of distributions (alongside time and the observed quantities).
+
+We solve this problem by learning the solution of an infinite-dimensional Hamilton--Jacobi--Bellman (HJB) equation and its corresponding optimal control with DHGM. We compare eight feature maps for the space of probability distributions. Using a particle filter, we implement these learned solutions and measure control performance via Monte Carlo on several difficult benchmark problems.
+
+We demonstrate that solving the infinite-dimensional HJB equation using DHGM consistently and substantially outperforms two common reinforcement learning (RL) methods (proximal policy optimization (PPO) and soft actor--critic (SAC)), and a recent particle control method, in accuracy, efficiency and generalization across initial conditions. These results demonstrate the advantages of utilizing a PDE structure even in unconventional contexts such as infinite-dimensional Hilbert spaces or when alternatives such as RL are present.
+\end{abstract}
+
+\medskip
+\noindent\textbf{Keywords:} partially observed stochastic control; Zakai equation; Hamilton--Jacobi--Bellman equations in Hilbert spaces; deep learning for PDEs; neural operators; reinforcement learning.
+
+\smallskip
+\noindent\textbf{MSC 2020:} 93E20, 93E11, 65N30, 68T07, 49L25
+
+% ====================================================================
+% s1_intro
+% ====================================================================
+\section{Introduction}\label{sec:intro}
+
+We consider partially observed stochastic control -- a generalization of partially observed Markov decision processes (POMDPs) to continuous time and state space -- and develop machine learning methods for solving these problems via their associated infinite-dimensional Hamilton--Jacobi--Bellman (HJB) equation.
+
+Let $(\Omega,\cF,(\cF_t)_{t\ge0},\P)$ be a filtered probability space carrying independent Brownian motions $B \in \R^n$ and $W \in \R^m$. Consider a controlled hidden signal $X\in\R^n$ and observed process $Y\in\R^m$ evolving with dynamics
+\begin{align}
+\dd X_t&=b_1(t,X_t,Y_t,u_t)\,\dd t+\sigma_1(t,X_t,Y_t,u_t)\,\dd B_t+\sigma_{12}(t,X_t,Y_t,u_t)\,\dd W_t,\label{eq:intro_signal}\\
+\dd Y_t&=b_2(t,X_t,Y_t,u_t)\,\dd t+\sigma_2(t,Y_t,u_t)\,\dd W_t,\label{eq:intro_obs}
+\end{align}
+with some control process $u \in U \subset \R^q$, $U$ compact. Suppose we are interested in minimizing\footnote{Or, up to a sign change, maximizing, as is common in the reinforcement learning literature.} a function of the signal $X$, observation $Y$, and control $u$ in the form of a running cost $f$ and terminal cost $g$, i.e.
+\begin{align}
+J(t,p,y;u)&:=\E^{\P}\Big[\int_t^Te^{-\lambda(s-t)}f(s,X_s,Y_s,u_s)\,\dd s+e^{-\lambda(T-t)}g(X_T,Y_T) \Bigm\vert X_t \sim p,\ Y_t=y \Big]\label{eq:intro_costfunc} \\
+V(t,p,y) &:= \inf_{u \in \mathcal{U}} J(t,p,y;u)\label{eq:intro_value}
+\end{align}
+where $p$ is the density of $X_t$. To represent the non-observability of $X$ and force the controller to use information obtained only from $Y$, we require controls $u \in \mathcal{U}$ to be $\mathcal{F}^Y$-progressively measurable, i.e.~determined by the observed process $Y$ alone (\cref{ssec:hjb} makes this class precise). Numerous applications are available. For example, in engineering, $X$ could represent the position of a satellite, $Y$ its communications, and $u$ the controller's choice of thrust and orientation. Similarly, in medicine, $X$ could represent the properties of an inaccessible tumor, $Y$ various antibody levels, and $u$ the chemotherapy doses.
+
+Mathematically, the classical way to handle partial observation is separation \citep{mortensen1966,wonham1968,fleming1982,bensoussan1992}: the conditional distribution of $X_t$ given $\cF^Y_t$ can be used as a state process, which yields a lifted, Markovian control problem. This leads to feedback-type controls \emph{depending on the conditional distribution}, rather than directly on the full path of observations. From a practical perspective, this motivates using controls built on features derived from the conditional distribution, and exploiting the corresponding dynamic properties of this distribution to give an efficient control method.
+
+For a diffusion observed through a noisy channel, the (unnormalized) conditional density $\pi_t$ solves a linear stochastic partial differential equation known as the Duncan--Mortensen--Zakai equation \citep{duncan1967,mortensen1966,zakai1969}. Any fixed control's expected cost is linear in this density, and the value function $V(t,\pi,y)$ of time, conditional distribution $\pi$, and current observation $y$ then formally solves a second-order HJB equation on a space of densities \citep{lions1989partII}. These densities can be seen as living in a weighted $L^2$ space \citep{gozzi2000,fabbri2017}. In our setting, the HJB equation of interest is defined on $[0,T]\times L_\gamma^2(\R^n)\times\R^m$ and ultimately takes the form
+\begin{equation*}
+    \left\{
+\begin{aligned}
+&-\partial_tV+\lambda V=\inf_{u\in U}\Big\{D_\pi V\big[\cL^*_{t,y,u}\pi\big]+\frac12\sum_{k=1}^mD^2V\big[\Sigma^k_{t,y,u}(\pi),\Sigma^k_{t,y,u}(\pi)\big]+\pi\big(f(t,\cdot,y,u)\big)\Big\},\\
+&V(T,\pi,y)=\pi\big(g(\cdot,y)\big).
+\end{aligned}\right.
+\end{equation*}
+Here, derivatives are understood in the Fr\'echet sense, $\cL^*_{t,y,u}$ is the adjoint of the generator of the signal, and $\Sigma^k_{t,y,u}(\pi)$ is the direction in which the $k$-th component of the observation noise moves the belief and the observation. This is made more precise in \cref{sec:problem}.
+
+The above HJB equation presents many difficulties. First, its coefficients are unbounded (discontinuous) operators that are not defined for every point $(\pi,y)$ in the PDE domain. The HJB equation thus has no classical solutions in general, and in the special cases where a rigorous theory is available it is a theory of viscosity solutions \citep{crandall1992,lions1988,lions1989partII,gozzi2000,fabbri2017}. Importantly, its terms involve derivatives of the density, while in practice the conditional distribution is often only available as a particle filter. Second, finite-dimensional sufficient statistics (such as the Kalman--Bucy filter and the filters of \citet{benes1981}) are rare, and so there are generally no analytically guaranteed low-dimensional structures in the state space to exploit. Instead, we must work with features that capture information from general distributions in the infinite-dimensional state space.
+
+Computationally, the key challenge is that we are solving a PDE in infinite dimensions. Recent developments in scientific machine learning provide techniques which can be applied to this problem; we solve the HJB equation directly on the space of densities by developing a deep Hilbert--Galerkin method (DHGM) in the vein of \citet{cohendefeo2026hgno}. In particular, we train a neural network to minimize the PDE residual of the infinite-dimensional HJB equation, where the neural network takes as inputs the current time $t$, observation $y$, and finitely many features $c_j(\pi)=\pi(\psi_j)$ of the unnormalized density. Because the network sees the density only through such features (themselves inner products against smooth functions $\psi_j$), the action of the unbounded operators can be moved onto each $\psi_j$ by integration by parts, making for easy, well-defined residual evaluation, and therefore giving a loss function for learning the value function $V(t,\pi,y)$. We emphasize that despite only finitely many features being passed to the neural network, the PDE residual itself is computed from the infinite-dimensional HJB equation, not a Galerkin projection of it.\footnote{See \cite[Remark 6.2]{cohendefeo2026hgno} for a discussion of the importance of this distinction in the case of a simpler PDE.}
+
+From the value function, a feedback control may be extracted either by the pointwise minimization of the learned Hamiltonian (i.e.~a greedy policy) or by training a separate actor network. Then, in deployment, one may use a particle filter to represent the belief and, from this, calculate the feedback control. For a summary of the entire training and evaluation process, see \cref{fig:pipeline}.
+
+We highlight in particular the following contributions:
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=1pt]
+
+\item Developing the first deep learning method to directly solve the pathological HJB equation on the state space $\cH = L^2_\gamma(\R^n) \times \R^m$ by carefully defining features of the state space and exploiting their smoothness properties. 
+
+\item Introducing and comparing eight feature maps for $L^2_\gamma(\R^n)$. Five maps are linear and three nonlinear. We show that linear feature maps are empirically sufficient.
+
+\item A comparison against common reinforcement learning (RL) algorithms -- namely, soft actor--critic (SAC) on particle-filter features and recurrent proximal policy optimization (PPO) -- and against a recent particle control method \citep[LTY;][]{lauriere2026particle}\footnote{We compare against the ``direct approach'' introduced in \cite{lauriere2026particle}. Since no specific acronym is given, we refer to it as LTY, after the authors.}. We demonstrate DHGM solving these control problems faster and more accurately than competing methods. Further, DHGM solves in greater generality, in that it learns the PDE solution and control for every initial state $(t,\pi,y)$ covered by its training measure, rather than for just one. We remark that SAC requires the dynamics \eqref{eq:intro_signal}--\eqref{eq:intro_obs}, and LTY the dynamics plus the cost \eqref{eq:intro_costfunc}, so this result is not a case of merely demonstrating that model-specified methods beat model-agnostic methods, but rather the outcome of more effectively employing the structure of the underlying control problem through its HJB equation.
+\end{enumerate}
+
+The particular problem formulated in this paper is substantially more general than the settings in which the viscosity existence theory of this HJB equation has been worked out (\cref{ssec:related}). Nonetheless, we prove directly the two facts our method rests on: the structure of the value function, which the network architecture builds in, and an identity that relates the PDE residual to the value error and to the cost of a policy (\cref{sec:problem}). Neither of these facts relies on viscosity theory.
+
+\subsection{Related work}\label{ssec:related}
+
+\paragraph{Partially observed control.} The separated formulation of stochastic control under partial observation goes back to \citet{mortensen1966} and \citet{wonham1968}. \citet{davisvaraiya1973} derive dynamic programming conditions for partially observed controls through a change of measure. \citet{fleming1982} give the version closest to ours. Our filtering equation generalizes that of \citet{zakai1969}, and its well-posedness rests on the variational theory of \citet{krylovrozovskii1977} and \citet{rozovsky2018}. \citet{lions1989partII} first applies infinite-dimensional viscosity theory to the control of the Zakai equation in the absence of correlation between the signal and observation noise, and \citet{gozzi2000} extend this to the correlated case by characterizing the value function as the unique $\mathbf{B}$-continuous viscosity solution of the HJB equation for a special case of the dynamics and cost \eqref{eq:intro_signal}--\eqref{eq:intro_costfunc}; \citet[Chapter~3]{fabbri2017} give a general treatment of this notion of solution.
+
+\paragraph{Computational filtering.} Common methods for approximate filtering include optimal signal quantization \citep{pagespham2005}, which discretizes the signal so that the belief becomes a finite vector of probabilities, as in the exact filters for finite-state Markov chains \citep{wonham1964,elliott1994}. Projection filters evolve the belief on a finite-dimensional manifold of densities, such as an exponential family \citep{brigo1999} or a family of mixtures \citep{armstrongbrigo2016}, and are closely related to assumed density filters \citep{kushner1967}. Particle filters \citep{gordon1993,crisandoucet2002,delmoral2004} approximate the belief by atomic measures. We use particle filters in our experiments to evaluate learned controls, but other methods could be substituted relatively easily.
+
+
+\paragraph{Computational control with partial observation.}
+Most numerical methods for partially observed control first replace the filter by a finite-dimensional approximation and then solve a control problem for that approximation (a ``discretize-then-optimize'' approach; cf.~\citealp{cohendefeo2026hgno}). The Markov chain approximation \citep{kushnerdupuis2001} discretizes the signal, and \citet{pham2005quantization} quantize the filter together with the observation, which gives an approximating POMDP. The work closest to ours, \citet{lauriere2026particle}, solves a control problem posed on a particle approximation of the filter, for a fixed initial belief and number of particles, by directly optimizing a policy over simulated paths. Our method, DHGM, instead learns the value function for a whole family of initial beliefs. Further, it is an ``optimize-then-learn'' technique in the language of \citet{cohendefeo2026hgno}, i.e.~it does not lose any information to discretizing dynamics or projecting a PDE or an optimality condition to finite dimensions. We show in \cref{ssec:rl} that our method consistently outperforms that of \citet{lauriere2026particle}. Recently, \citet{bayer-naamia-vonschwerin-tempone} proposed an algorithm for continuous-time stochastic control with discrete-time partial observations. To avoid the challenge of numerically solving the infinite-dimensional HJB equation, they optimize over parametrized potentials. Their numerical experiments use linear--Gaussian state and observation dynamics, so the belief state is finite-dimensional. By contrast, in our continuous-observation setting, we solve the infinite-dimensional HJB equation directly and apply our method to problems that do not admit finite-dimensional filters.
+
+\paragraph{POMDPs.} In discrete time, partially observed control problems may be represented as partially observed Markov decision processes (POMDPs) \citep{kaelbling1998}, for which there are many techniques. Point-based value iteration updates the value only at sampled beliefs \citep{pineau2003} and may be extended to Gaussian-mixture beliefs \citep{porta2006}. QMDP \citep{littman1995qmdp} averages the fully observed action values over the belief, which treats the state as known after one step and so gives information no value. Online tree search plans from the current belief at each decision \citep{silver2010}, including in continuous spaces with weighted particle beliefs \citep{sunberg2018pomcpow}. There is also belief compression \citep{roy2005belief}, which learns a few features of sampled beliefs by exponential-family principal component analysis and solves a discretized problem on them.
+
+\paragraph{RL for partially observed control.} Reinforcement learning handles partial observability in two main ways. Recurrent agents summarize observation history with a recurrent network \citep{hausknecht2015} and provide a strong general-purpose baseline \citep{ni2022}; belief-state agents act on the output of a filter \citep{kaelbling1998}, which can be learned jointly with the policy \citep{igl2018}. World-model agents learn a model of the dynamics and train the policy inside it \citep{hafner2023dreamerv3}. Our reinforcement-learning baselines, recurrent PPO \citep{schulman2017ppo} and SAC \citep{haarnoja2018sac}, which uses features of a particle filter built from the model dynamics, come from Stable-Baselines3 and its companion library sb3-contrib \citep{raffin2021sb3} and learn from simulated transitions, which DHGM does not use.
+
+\paragraph{ML for PDEs.} Deep learning methods for high-dimensional PDEs train a network on sampled points, either by minimizing the residual, as in the Deep Galerkin Method \citep{sirignano2018dgm,alaradi2022dgm} and physics-informed neural networks \citep{raissi2019}, or through a stochastic representation, as in deep BSDE \citep{ehanjentzen2017,han2018} and deep splitting methods \citep{beck2021splitting}. The deep Hilbert--Galerkin method (DHGM) \citep{cohendefeo2026hgno} adopts the residual-based objective and solves PDEs on arbitrary separable Hilbert spaces. An extension of this technique will form the solver for our partially observed control problem.
+
+% ====================================================================
+% s2_problem
+% ====================================================================
+\section{The belief-space control problem}\label{sec:problem}
+
+This section formally introduces the analytic framework of the partially observed control problem. In particular, we cover the unnormalized conditional density of the hidden signal, the Zakai equation, the value function on a space of beliefs, and the Hamilton--Jacobi--Bellman (HJB) equation.
+
+\subsection{Model}\label{ssec:model}
+
+Recall that the hidden signal $X\in\R^n$ and the observation $Y\in\R^m$ evolve as
+\begin{align}
+\dd X_t&=b_1(t,X_t,Y_t,u_t)\,\dd t+\sigma_1(t,X_t,Y_t,u_t)\,\dd B_t+\sigma_{12}(t,X_t,Y_t,u_t)\,\dd W_t,\label{eq:signal}\\
+\dd Y_t&=b_2(t,X_t,Y_t,u_t)\,\dd t+\sigma_2(t,Y_t,u_t)\,\dd W_t.\label{eq:obs}
+\end{align}
+Notice that $\sigma_{12}$ correlates the signal noise with the observation noise. To model partial observation, the control must be progressively measurable with respect to the augmented observation filtration $(\cF^Y_t)$. Since $Y$ and $(\cF_t^Y)$ themselves depend on the control, care must be taken when formally invoking the SDE solution\footnote{For the purposes of this discussion, one may think of $u_t$ as a fixed (open-loop) stochastic process.}  $(X,Y)$. With running and terminal costs $f(t,x,y,u)$ and $g(x,y)$, and a discount rate $\lambda\ge0$, the cost of a control started at time $t$ from $Y_t=y$ and from a prior density $p$ of the unobserved state $X_t$ is
+\begin{equation}\label{eq:cost}
+J(t,p,y;u):=\E^{\P}\Big[\int_t^Te^{-\lambda(s-t)}f(s,X_s,Y_s,u_s)\,\dd s+e^{-\lambda(T-t)}g(X_T,Y_T) \Bigm\vert X_t \sim p,\ Y_t=y\Big].
+\end{equation}
+
+\begin{assumption}\label{ass:main}
+The control set $U\subset\R^q$ is compact, and all coefficients and costs are Borel and continuous in $u$. There are constants $\theta>0$, $K\ge0$, $r\ge2$ such that the following hold, uniformly in $(t,u)$.
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em,itemsep=1pt]
+\item\emph{Drift and signal noise.} The coefficients $b_1,\sigma_1,\sigma_{12},b_2$ are bounded, $C^2$ in $x$ with bounded first and second derivatives, and Lipschitz in $y$. In addition, $\sigma_1\sigma_1^\intercal\succeq\theta I_n$.
+\item\emph{Observation noise.} The coefficient $\sigma_2=\sigma_2(t,y,u)$ does not depend on $x$, is symmetric with $\sigma_2\succeq\theta I_m$, and is Lipschitz in $y$ with linear growth.
+\item\emph{Costs.} $|f(t,x,y,u)|+|g(x,y)|\le K(1+|x|^r+|y|^r)$. Moreover, $g$ is $C^2$ in $(x,y)$, with first derivatives bounded by $K(1+|x|^{r-1}+|y|^{r-1})$ and second derivatives bounded by $K(1+|x|^{r-2}+|y|^{r-2})$.
+\end{enumerate}
+\end{assumption}
+
+This assumption is in force throughout the paper. Under it, \eqref{eq:signal}--\eqref{eq:obs} has a unique (strong) solution for each fixed (open-loop) control process. Given an initial density, the belief has a density process by the variational theory of \cref{ssec:zakai}.
+
+\subsection{The unnormalized filter and the Zakai equation}\label{ssec:zakai}
+
+We now standardize the observation process. Define the observation function $h:=\sigma_2^{-1}b_2$ and write $a:=\sigma_1\sigma_1^\intercal+\sigma_{12}\sigma_{12}^\intercal$ for the diffusion matrix of the signal. Fix an admissible control $u$ and define the ``whitened'' observation
+\begin{equation}\label{eq:whitened}
+\dd\Ybar_t:=\sigma_2(t,Y_t,u_t)^{-1}\dd Y_t=h(t,X_t,Y_t,u_t)\,\dd t+\dd W_t .
+\end{equation}
+Since $h$ is bounded, Girsanov's theorem gives an equivalent measure $\Q$ by
+\begin{equation}
+    \frac{\dd\P}{\dd\Q}\bigg\rvert_{\cF_t}=\Lambda_t:=\exp\bigg(\int_0^th^\intercal\dd\Ybar_s-\frac12\int_0^t|h|^2\dd s\bigg)
+\end{equation}
+under which $(B,\Ybar)$ is a Brownian motion and
+\begin{equation}\label{eq:Y}
+    \dd Y_t=\sigma_2\,\dd\Ybar_t
+\end{equation} has no drift. Notice that we may represent the signal as an SDE with \[\dd X_t=(b_1-\sigma_{12}h)\,\dd t+\sigma_1\,\dd B_t+\sigma_{12}\,\dd\Ybar_t.\]
+
+The unnormalized filter $\pi_t$, given by $\pi_t(\phi):=\E^{\Q}[\Lambda_t\phi(X_t)\mid\cF^Y_t]$ for measurable test functions $\phi : \R^n \to \R$, gives the distribution of $X$ conditioned on the observations through the Kallianpur--Striebel formula \citetext{\citealp[Chapter~3]{bain2009}; \citealp[Chapter~22]{cohenelliott2015}}
+\begin{equation*}
+    \E^{\P}\big[\phi(X_t)\mid\cF^Y_t\big]=\frac{\pi_t(\phi)}{\pi_t(1)}.
+\end{equation*} We use the same letter for its density, write $\pi(\phi):=\int\phi(x)\pi(x)\,\dd x$, and call $\pi_t$ the belief state. The belief solves the Duncan--Mortensen--Zakai equation \citep{duncan1967,mortensen1966,zakai1969}
+\begin{equation}\label{eq:zakai}
+\dd\pi_t=\cL^*_{t,Y_t,u_t}\pi_t\,\dd t+\sum_{k=1}^m(\cM^k_{t,Y_t,u_t})^*\pi_t\,\dd\Ybar^k_t,
+\end{equation}
+where ${}^*$ is the formal adjoint in $L^2(\R^n)$, $\cL_{t,y,u}$ is the generator of the signal with $(t,y,u)$ frozen, and the $\cM^k_{t,y,u}$ are first-order observation operators,
+\begin{equation}\label{eq:operators}
+\begin{aligned}
+\cL_{t,y,u}\phi&=b_1\cdot\nabla\phi+\tfrac12\Tr\big(a\,\nabla^2\phi\big),
+&\qquad\cL^*_{t,y,u}\pi&=-\diver(b_1\pi)+\frac12\sum_{i,l=1}^n\partial^2_{x_ix_l}(a_{il}\pi),\\
+\cM^k_{t,y,u}\phi&=h_k\phi+(\sigma_{12}e_k)\cdot\nabla\phi,
+&\qquad(\cM^k_{t,y,u})^*\pi&=h_k\pi-\diver(\sigma_{12}e_k\,\pi),\qquad k=1,\dots,m,
+\end{aligned}
+\end{equation}
+with coefficients evaluated at $(t,\cdot,y,u)$ and $e_k$ the $k$-th unit vector of $\R^m$. Note that the belief mass $\pi_t(1)$ is in general only a positive martingale under $\Q$ and not fixed to the constant 1. We assume that \eqref{eq:zakai} has unique solutions in the weighted space $L^2_\gamma$ for some $\gamma > r + n/2$ (cf.~\cref{rem:technical}).
+
+The reason for the change of measure is that the cost functional $J$ admits a simple form under $\Q$. In particular, $\E^{\P}[f(s,X_s,Y_s,u_s)]=\E^{\Q}[\Lambda_sf(s,X_s,Y_s,u_s)]=\E^{\Q}[\pi_s(f(s,\cdot,Y_s,u_s))]$, and likewise for the terminal cost $g(X_T,Y_T)$. Thus, we have
+\begin{align}\label{eq:s2-pre-separated}
+J(t,p,y;u)
+&= \E^{\P}\Big[\int_t^Te^{-\lambda(s-t)}f(s,X_s,Y_s,u_s)\,\dd s+e^{-\lambda(T-t)}g(X_T,Y_T) \Bigm\vert X_t \sim p,\ Y_t=y\Big] \\
+&= \E^{\Q}\Big[\int_t^Te^{-\lambda(s-t)}\pi_s\big(f(s,\cdot,Y_s,u_s)\big)\,\dd s+e^{-\lambda(T-t)}\pi_T\big(g(\cdot,Y_T)\big)\Big]\label{eq:s2-separated}
+\end{align}
+where $(\pi, Y)$ solve the SDEs \eqref{eq:Y}--\eqref{eq:zakai} with initial values $\pi_t = p$, $Y_t = y$ driven by the $\Q$-Brownian motion $\Ybar$.
+
+\begin{remark}\label{rem:technical}
+    To be mathematically precise, the Zakai equation \eqref{eq:zakai} is posed on a weighted $L^2$ space \citep{rozovsky2018,fabbri2017}. With $\rho_\gamma(x):=(1+|x|^2)^{\gamma/2}$, let $L^2_\gamma:=\{\pi:\rho_\gamma\pi\in L^2(\R^n)\}$ with inner product $(\pi,\pi')_0:=\int\rho_\gamma^2\pi\pi'\,\dd x$ and norm $\norm{\cdot}_0$, and $H^k_\gamma:=\{\pi:\rho_\gamma\pi\in H^k(\R^n)\}$ with weighted Sobolev inner products $\langle \pi, \pi'\rangle_{H_\gamma^k} := \langle \rho_\gamma \pi, \rho_\gamma \pi' \rangle_{H^k}$ and norms $\norm{\cdot}_k$. Equation \eqref{eq:zakai} is solved in the variational sense on the Gelfand triple $H^1_\gamma\subset L^2_\gamma\subset H^{-1}_\gamma$, and the state of the control problem is thus $z=(\pi,y)\in\cH:=L^2_\gamma\times\R^m$. Fortunately, these technical details are not necessary for understanding our numerical algorithm, and the particular value of $\gamma$ never enters training. 
+\end{remark}
+
+\subsection{Value function and HJB equation}\label{ssec:hjb}
+
+Following \citet{fleming1982}, we consider the ``separated'' problem in which the probability space is constructed around the control problem above (i.e.~with a state variable $(\pi, Y)$, dynamics \eqref{eq:Y}--\eqref{eq:zakai}, cost functional \eqref{eq:s2-separated}, and a canonical Brownian motion $\Ybar$). Working in this new space avoids the ambiguities involved with optimizing over controls when each control leads to a separate Girsanov transformation and thus a separate reference probability measure $\Q$. We take this separated problem as the definition of the class of controls in \eqref{eq:intro_value} and of the value function. The controls, introduced below, are progressively measurable with respect to the filtration $\cF^{\Ybar}$ generated by $\Ybar$, which coincides with the observation filtration $\cF^Y$ when $\sigma_2$ is uncontrolled or the control is piecewise constant in time.\footnote{When $\sigma_2$ is controlled, $\cF^Y$ can be strictly larger than $\cF^{\Ybar}$ in \eqref{eq:signal}--\eqref{eq:obs}. On a technicality, there may exist $\cF^Y$-progressively measurable controls (unimplementable in practice and not $\cF^{\Ybar}$-progressively measurable) for which the partially observed control problem becomes degenerate due to the quadratic variation of $Y$ revealing the hidden state through the control.}
+
+More precisely, fix a single canonical Wiener space $(\Omega,\cF,\Q)$, let $\Ybar$ be an $m$-dimensional Brownian motion, and let $\cU_t$ be the set of $U$-valued processes that are progressively measurable with respect to the augmented filtration of the increments $\Ybar_s-\Ybar_t$, $s\in[t,T]$. For $u\in\cU_t$ and $z=(\pi,y)\in\cH$, let $Y$ solve $\dd Y_s=\sigma_2(s,Y_s,u_s)\,\dd\Ybar_s$ with $Y_t=y$, let $\pi_s$ solve \eqref{eq:zakai} with $\pi_t=\pi$, let $J^{\mathrm{sep}}(t,z;u)$ be the right-hand side of \eqref{eq:s2-separated} for this state, and set
+\begin{equation}\label{eq:s2-value}
+V(t,z):=\inf_{u\in\cU_t}J^{\mathrm{sep}}(t,z;u).
+\end{equation}
+The control acts only through the coefficients of the state equation, as in a fully observed problem, and $V$ is defined for every $\pi\in L^2_\gamma$ (regardless of whether $\pi$ corresponds to a probability density).
+
+The state $(\pi,Y)$ has drift $(\cL^*_{t,y,u}\pi,0)$ and, for $k=1,\dots,m$, diffusion directions $\Sigma^k_{t,y,u}(\pi):=\big((\cM^k_{t,y,u})^*\pi,\,\sigma_2(t,y,u)e_k\big)$, which lie in $\cH$ when $\pi\in H^1_\gamma$, both components being driven by $\Ybar^k$. Under $\Q$, $\Ybar$ is a Brownian motion and the coefficients of the state equation depend only on the current state and control, so we expect the dynamic programming principle
+\begin{equation*}
+V(t,z)=\inf_{u\in\cU_t}\E^{\Q}\Big[\int_t^{t+\eta}e^{-\lambda(s-t)}\pi_s\big(f(s,\cdot,Y_s,u_s)\big)\,\dd s+e^{-\lambda\eta}\,V\big(t+\eta,\pi_{t+\eta},Y_{t+\eta}\big)\Big]
+\end{equation*}
+to hold for small $\eta>0$. Expanding $V$ along the state path by It\^o's formula as if it were smooth, dividing by $\eta$ and letting $\eta\downarrow0$ gives the formal HJB equation
+\begin{equation}\label{eq:hjb}
+\left\{
+\begin{aligned}
+&-\partial_tV+\lambda V=\inf_{u\in U}\Big\{D_\pi V\big[\cL^*_{t,y,u}\pi\big]+\frac12\sum_{k=1}^mD^2V\big[\Sigma^k_{t,y,u}(\pi),\Sigma^k_{t,y,u}(\pi)\big]+\pi\big(f(t,\cdot,y,u)\big)\Big\},\\
+&V(T,\pi,y)=\pi\big(g(\cdot,y)\big),
+\end{aligned}\right.
+\end{equation}
+where $D_\pi V[\eta]$ and $D^2V[\zeta,\zeta]$ are the first and second derivatives in the directions $\eta$ and $\zeta$. We write $D^2_{\pi\pi}V[\eta,\eta']$ for the second derivative in the belief and $D^2_{\pi y}V[\eta]:=\partial_yD_\pi V[\eta]$ for the mixed derivative. For $m=1$, with $\cM:=\cM^1_{t,y,u}$, the second-order term splits as
+\[
+\tfrac12D^2V\big[\Sigma^1_{t,y,u}(\pi),\Sigma^1_{t,y,u}(\pi)\big]=\tfrac12D^2_{\pi\pi}V\big[\cM^*\pi,\cM^*\pi\big]+\sigma_2\,D^2_{\pi y}V\big[\cM^*\pi\big]+\tfrac12\sigma_2^2\,\partial^2_{yy}V,
+\]
+the sum of the curvature in the belief, an ``exploration'' term that arises because the belief and the observation are driven by the same noise $\Ybar$, and the diffusion of the observation. The equation is fully nonlinear and formal, and in general it has no classical solution with globally defined Fr\'echet derivatives.\footnote{A rigorous treatment of \eqref{eq:hjb} exists under further assumptions on the dynamics and costs \eqref{eq:signal}--\eqref{eq:cost} in \citet[Theorem~7.6]{gozzi2000} and \citet[Theorem~3.112]{fabbri2017}. They show that the value function uniquely solves \eqref{eq:hjb} in the sense of a (second-order) $\mathbf{B}$-continuous viscosity solution, which is a bespoke notion of viscosity solution developed to make sense of PDEs with unbounded operators on Gelfand triples such as $H^1_\gamma\subset L^2_\gamma\subset H^{-1}_\gamma$.}
+
+We therefore treat \eqref{eq:hjb} as a formal equation and support it directly through \cref{prop:residual} below, which shows by It\^o's formula that a solution in a suitable class with an admissible greedy control is the value function, and bounds the error of an approximation by its residual along the state path.
+
+We also prove some structural properties of the cost functional and value function.
+
+\begin{proposition}[Structure of the value function]\label{prop:structure}
+Fix $t\in[0,T]$, $y\in\R^m$, and the weight $\gamma > r + n/2$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em,itemsep=1pt]
+\item For every $u\in\cU_t$ there is a kernel $j^u(t,\cdot,y)$, the expected cost given $X_t=x$ under the control $u$, such that $J^{\mathrm{sep}}(t,\pi,y;u)=\pi(j^u(t,\cdot,y))$ on $L^2_\gamma$. In particular the map $\pi\mapsto J^{\mathrm{sep}}(t,\pi,y;u)$ is linear, and $|J^{\mathrm{sep}}(t,\pi,y;u)|\le C_V\norm{\pi}_0$ with $C_V$ independent of $t$ and $u$.
+\item $V(t,\cdot,y)$ is positively homogeneous of degree $1$, concave, and Lipschitz on $L^2_\gamma$ with constant $C_V$. In particular $V(t,\pi,y)=\pi(1)\,V\big(t,\pi/\pi(1),y\big)$ whenever $\pi\ge0$ and $\pi(1)>0$, so the values of $V$ on the positive cone $\{\pi\in L^2_\gamma : \pi\ge0,\ \pi(1)>0\}$ are determined by its values on the probability densities $\{\pi\in L^2_\gamma : \pi\ge0,\ \pi(1)=1\}$.
+\end{enumerate}
+\end{proposition}
+
+We prove \cref{prop:structure} in \cref{ssec:appA-structure}.
+
+\begin{remark}\label{rem:structure}
+The physical intuition behind concavity is that a controller who is told which of two priors is the true one does at least as well as one facing their mixture. Although the dynamics and the cost are linear in $\pi$ for a fixed control $u$, $V$ is generally not, due to added uncertainty over which control to use. However, for problems with a fixed choice of control $u\in\cU_t$, $V$ is indeed linear: $V(t,\pi,y)=\pi(j^u(t,\cdot,y))$, where $j^u$ is the kernel of \cref{prop:structure}(i). Additionally, for a feedback control of $(t,X_t,Y_t)$ such as $u \equiv 0$ or the full-information oracle of \cref{ssec:references}, the same linear structure of the value function holds with $j^u$ the solution of a backward Kolmogorov equation.
+\end{remark}
+
+\subsection{Residuals and value error}\label{ssec:apost}
+
+With \eqref{eq:hjb} in mind, we define the PDE residual
+\begin{equation}\label{eq:resid}
+    \mathcal{R}[V] := \inf_{u\in U}\Big\{D_\pi V\big[\cL^*_{t,y,u}\pi\big]+\frac12\sum_{k=1}^mD^2V\big[\Sigma^k_{t,y,u}(\pi),\Sigma^k_{t,y,u}(\pi)\big]+\pi\big(f(t,\cdot,y,u)\big)\Big\}+\partial_tV-\lambda V.
+\end{equation}
+For a fixed action $u \in U$, let $\mathcal R^{u}[V]$ denote the residual \eqref{eq:resid} with the action fixed at $u$ instead of minimized over $U$,
+\begin{equation}\label{eq:resid_fixed_control}
+    \mathcal{R}^u[V] := D_\pi V\big[\cL^*_{t,y,u}\pi\big]+\frac12\sum_{k=1}^mD^2V\big[\Sigma^k_{t,y,u}(\pi),\Sigma^k_{t,y,u}(\pi)\big]+\pi\big(f(t,\cdot,y,u)\big)+\partial_tV-\lambda V,
+\end{equation}
+so that $\mathcal R[V]=\inf_{u\in U}\mathcal R^u[V]$.
+
+A trained network never solves \eqref{eq:hjb} exactly, so it is worth demonstrating what a residual near zero implies. Heuristically, It\^o's formula answers this: the cost of any control exceeds a candidate $W$ by exactly the integral of $\mathcal R^u[W]$ along the state path. Consequently, the error of $W$ and the excess cost of its greedy control are bounded in terms of the mean squared residual along the state paths of that greedy control and a near-optimal control. The training loss \eqref{eq:loss} of \cref{ssec:training} is the mean squared residual under a collocation measure, so training makes these bounds small to the extent that the collocation measure covers those states.
+
+\begin{proposition}[Residual bound]\label{prop:residual}
+Let $p\in L^2_\gamma$ be a probability density, $t<T$ and $y\in\R^m$. Let $W: [0,T] \times L^2_\gamma \times \R^m\to\R$ be such that $W(T,\pi,y)=\pi(g(\cdot,y))$ and suppose that, for every $u\in\cU_t$, It\^o's formula applies to $W$ along the state path $(\pi^u_s,Y^u_s)$ started from $(p,y)$, with a local martingale term of mean zero and an integrable finite-variation term. Then, with
+\[
+\begin{aligned}
+\varepsilon(u)&:=\E^{\Q}\Big[\int_t^Te^{-\lambda(s-t)}\big|\mathcal R[W](s,\pi^u_s,Y^u_s)\big|\,\dd s\Big]\\
+&\hphantom{:}\le\sqrt{T-t}\,\Big(\E^{\Q}\Big[\int_t^Te^{-\lambda(s-t)}\big|\mathcal R[W](s,\pi^u_s,Y^u_s)\big|^2\,\dd s\Big]\Big)^{1/2},
+\end{aligned}
+\]
+we have $W(t,p,y)\le J^{\mathrm{sep}}(t,p,y;u)+\varepsilon(u)$ for every $u\in\cU_t$. Moreover, if $\hat u\in\cU_t$ is greedy for $W$, that is, $\mathcal R^{\hat u_s}[W](s,\pi^{\hat u}_s,Y^{\hat u}_s)=\mathcal R[W](s,\pi^{\hat u}_s,Y^{\hat u}_s)$ for almost every $s$, and $u\in\cU_t$ is $\eta$-optimal, that is, $J^{\mathrm{sep}}(t,p,y;u)\le V(t,p,y)+\eta$, then
+\begin{align}
+-\varepsilon(\hat u)&\le W(t,p,y)-V(t,p,y)\le\varepsilon(u)+\eta,\label{eq:residual-value-bound}\\
+0&\le J^{\mathrm{sep}}(t,p,y;\hat u)-V(t,p,y)\le\varepsilon(\hat u)+\varepsilon(u)+\eta.\label{eq:residual-greedy-bound}
+\end{align}
+In particular, if $W$ solves \eqref{eq:hjb} and has a greedy control $\hat u\in\cU_t$, then $W(t,p,y)=V(t,p,y)=J^{\mathrm{sep}}(t,p,y;\hat u)$ and $\hat u$ is optimal.
+\end{proposition}
+
+We prove \cref{prop:residual} in \cref{ssec:appA-residual}.
+
+\begin{remark}
+    The hypotheses of \cref{prop:residual} hold for the sine networks of \cref{sec:solver} when the dictionary functions $\psi_j$ are $C^2_b$ and $p$ has finite moments of every order, as e.g.~a Gaussian mixture does. Such a network is a smooth function of $y$ and of the pairings $\pi(g(\cdot,y))$ and $\pi(\psi_j)$, which form semimartingales by the weak form of \eqref{eq:zakai}, and along a state path started from a probability density we have $\pi_s\ge0$ and $\pi_s(1)>0$, so the network inputs $c_j/c_0$ stay bounded and the stochastic integral is a true martingale.
+\end{remark}
+
+% ====================================================================
+% s3_solver
+% ====================================================================
+\section{The deep Hilbert--Galerkin solver}\label{sec:solver}
+
+The deep Hilbert--Galerkin method of \citet{cohendefeo2026hgno} approximates the value function of a control problem on a Hilbert space by a neural network composed with finitely many functionals of the state, and trains it by minimizing the residual of the HJB equation at randomly sampled states. To adapt it to~\eqref{eq:hjb}, we use a network that satisfies the terminal condition and the homogeneity of \cref{prop:structure} by construction (\cref{ssec:ansatz}), define a residual in which the unbounded Zakai operators act on smooth functions instead of on the density (\cref{ssec:residual,ssec:s3-nonlinear}), compute the minimizing control (\cref{ssec:control}), and use a particle filter that supplies the belief at deployment (\cref{ssec:deployment}); \cref{fig:pipeline} shows how these steps fit together. The solver uses the model only through pointwise evaluations of its coefficients and costs, integrals against sampled densities, and simulation; it assumes no parametric form of the filter. Below, we write the equations for a scalar observation ($m=1$) and set $\tau:=T-t$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  stage/.style={draw=black!55, rounded corners=2pt, align=center,
+    text width=2.2cm, minimum height=1.15cm, inner sep=1.5pt, line width=0.5pt},
+  train/.style={stage, fill=blue!6},
+  deploy/.style={stage, fill=orange!9},
+  flow/.style={-{Stealth[length=4.5pt]}, line width=0.6pt},
+  link/.style={-{Stealth[length=4.5pt]}, dashed, line width=0.6pt, black!65},
+  lab/.style={font=\scriptsize, text=black!80, align=center},
+  rowlab/.style={font=\small\bfseries, anchor=south west, inner sep=0pt},
+  node distance=0.4cm,
+]
+\node[deploy] (D1) {Observation\\ increments\\ $\Delta Y$};
+\node[deploy, right=of D1] (D2) {Particle filter\\[1pt] $N$ weighted\\ particles};
+\node[deploy, right=of D2] (D3) {Features\\[1pt] $c(\pi^N)$ as\\ particle sums};
+\node[deploy, right=of D3] (D4) {Greedy control\\ $\argmin_u\mathbb H_\theta$,\\ or actor $\mathcal A_\phi$};
+\node[deploy, right=of D4] (D5) {System $(X,Y)$\\[1pt] simulated by\\ Euler steps};
+\foreach \a/\b in {D1/D2,D2/D3,D3/D4,D4/D5}
+  \draw[flow] (\a) -- (\b);
+\draw[flow] (D5.south) -- ++(0,-0.32) -| node[lab, pos=0.25, below] {next observation} (D1.south);
+\node[rowlab] at ($(D1.north west)+(0,0.12)$) {Deployment};
+\node[train, above=1.15cm of D2] (T1) {Sample\\ random beliefs\\ $(\pi,y)$ and\\ times $t$};
+\node[train, right=of T1] (T2) {Features\\[1pt] $c_j(\pi)=\pi(\psi_j)$};
+\node[train, right=of T2] (T3) {Homogeneous\\ head\\[1pt] $c_0\,\mathcal N_\theta(c/c_0,y,t)$};
+\node[train, right=of T3] (T4) {HJB residual\\[1pt] \eqref{eq:residual}\\ };
+\node[train, right=of T4] (T5) {DSGNAR\\[1pt] sketched\\ Gauss--Newton\\ step};
+\foreach \a/\b in {T1/T2,T2/T3,T3/T4,T4/T5}
+  \draw[flow] (\a) -- (\b);
+\draw[flow] (T5.north) -- ++(0,0.32) -| node[lab, pos=0.25, above] {update $\theta$} (T3.north);
+\node[rowlab] at ($(T1.north west)+(0,0.12)$) {Training};
+\draw[link] (T2.south) -- node[lab, right] {same map} (D3.north);
+\draw[link] (T3.south) -- node[lab, right] {trained\\networks} (D4.north);
+\end{tikzpicture}
+\caption{The solver, shown for a linear dictionary $\{\psi_j\}_{j=0}^p$; for a nonlinear feature map the residual adds the It\^o correction~\eqref{eq:residual-nonlinear}. Top: training (\cref{ssec:training}). Bottom: deployment (\cref{ssec:deployment}), in which a particle filter tracks the belief and the trained networks turn its features into a control.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Homogeneous cylindrical value networks}\label{ssec:ansatz}
+
+Fix a dictionary of functions $\psi_0\equiv1,\psi_1,\dots,\psi_p:\R^n\to\R$ and define the statistics $c(\pi)=(c_0(\pi),\dots,c_p(\pi))$ by $c_j(\pi)=\pi(\psi_j)$, so that $c_0(\pi)=\pi(1)$ is the mass of the unnormalized density. We define the value network by
+\begin{equation}\label{eq:ansatz}
+V^\theta(t,\pi,y)=\pi\big(g(\cdot,y)\big)+(T-t)\,\Psi_\theta\big(c(\pi),y,t\big),
+\qquad
+\Psi_\theta(c,y,t):=c_0\,\mathcal N_\theta\Big(\frac{c_1}{c_0},\dots,\frac{c_p}{c_0},y,t\Big),
+\end{equation}
+where $\mathcal N_\theta:\R^p\times\R^m\times[0,T]\to\R$ is a feed-forward network with smooth activations and parameters $\theta$. We call $\Psi_\theta$ the homogeneous head; it is defined wherever $c_0=\pi(1)>0$, and in particular on the unnormalized probability densities $\{\pi\ge0,\ \pi(1)>0\}$.
+
+The form~\eqref{eq:ansatz} has three consequences. First, $V^\theta(T,\pi,y)=\pi(g(\cdot,y))$ for every $\theta$, so the training algorithm needs no separate terminal-time loss. Second, $V^\theta(t,a\pi,y)=a\,V^\theta(t,\pi,y)$ for $a>0$, so the homogeneity of the value function (\cref{prop:structure}) is hard-coded. Third, $V^\theta$ depends on $\pi$ only through the statistics $c(\pi)$ and the terminal pairing $\pi(g(\cdot,y))$; for bounded dictionary functions and $\gamma>n/2$ the map $c$ is bounded and linear on $L^2_\gamma$, so the head is of cylindrical form on $\{c_0>0\}$.
+
+With the weight $\rho_\gamma = (1+|x|^2)^{\gamma/2}$ of \cref{rem:technical}, write $\rho_\gamma^{-1}$ for the inverse weighting $(\rho_\gamma^{-1}\psi)(x) = \psi(x)(1+|x|^2)^{-\gamma/2}$. Note that each linear feature is an inner product in $L^2_\gamma$. That is, $\pi(\psi)=(\rho_\gamma^{-2}\psi,\pi)_0$ whenever $\rho_\gamma^{-1}\psi\in L^2(\R^n)$. The next result, a universal approximation theorem, shows that the homogeneous form does not restrict what the networks can approximate.
+
+\begin{proposition}[Approximation by homogeneous cylindrical networks]\label{prop:approx}
+Let $\psi_0\equiv1,\psi_1,\psi_2,\dots$ be a sequence of functions with $\rho_\gamma^{-1}\psi_j\in L^2(\R^n)$ such that the span of $\rho_\gamma^{-1}\psi_0,\rho_\gamma^{-1}\psi_1,\dots$ is dense in $L^2(\R^n)$. Suppose that the value function $V$ of \eqref{eq:s2-value} is continuous in $(t,y)$ for every $\pi\in L^2_\gamma$. Let $\mathcal K\subset[0,T]\times L^2_\gamma\times\R^m$ be compact with $\pi(1)>0$ for every $(t,\pi,y)\in\mathcal K$, and fix a bounded, nonconstant and continuous activation $\mathfrak m : \R\to \R$. Then for every $\varepsilon>0$ there exist $p\in\N$ and a network $\mathcal N_\theta$ with one hidden layer and activation $\mathfrak m$ such that $V^\theta$ in~\eqref{eq:ansatz}, built from $\psi_0,\dots,\psi_p$, satisfies $\abs{V^\theta(t,\pi,y)-V(t,\pi,y)}\le\varepsilon$ for all $(t,\pi,y)\in\mathcal K$.
+\end{proposition}
+
+We prove \cref{prop:approx} in \cref{ssec:appA-approx}.
+
+The hypotheses on the dictionary and the activation hold, for instance, for the constant function together with the Hermite functions of \cref{ssec:linear}, or their tensor products when $n > 1$, and for the sine activation of our networks.
+
+\subsection{Residual assembly by integration by parts}\label{ssec:residual}
+
+A direct evaluation of the residual \eqref{eq:resid} is difficult because it involves the infinite-dimensional derivatives of $V$ in directions that themselves contain derivatives of $\pi$. Here we show how, for the networks of \cref{ssec:ansatz}, integration by parts moves these derivatives onto smooth functions of $x$, so that only integrals of $\pi$ against fixed functions remain. For a function $V$ of $(t,\pi,y)$ we use the directional derivatives $D_\pi V[\chi]$, $D^2_{\pi\pi}V[\chi,\chi']$ and $D^2_{\pi y}V[\chi]=\partial_yD_\pi V[\chi]$ of \cref{ssec:hjb}, and abbreviate $\cL_u:=\cL_{t,y,u}$, $\cM_u:=\cM^1_{t,y,u}$, $h_u:=h(t,\cdot,y,u)$, $\sigma_2(u):=\sigma_2(t,y,u)$ and $f_u:=f(t,\cdot,y,u)$.
+
+The Hamiltonian in~\eqref{eq:hjb} evaluates derivatives of $V$ in the directions $\cL_u^*\pi$ and $\cM_u^*\pi$. The derivative of $V^\theta$ in a direction $\chi$ is $D_\pi V^\theta[\chi]=\chi(\delta V^\theta/\delta\pi)$, where $\delta V^\theta/\delta\pi:=g(\cdot,y)+\tau\sum_{j=0}^p\partial_{c_j}\Psi_\theta(c(\pi),y,t)\,\psi_j$ is a smooth function of $x$. The adjoint operators can be moved onto it using integration by parts:
+\begin{equation}\label{eq:transfer}
+D_\pi V^\theta[\cL_u^*\pi]=\pi\Big(\cL_u\frac{\delta V^\theta}{\delta\pi}\Big),\qquad
+D_\pi V^\theta[\cM_u^*\pi]=\pi\Big(\cM_u\frac{\delta V^\theta}{\delta\pi}\Big).
+\end{equation}
+Evaluating the residual at a point $(t,\pi,y)$ then requires only evaluation of
+\begin{equation}\label{eq:pairings}
+\alpha_j(u):=\pi(\cL_u\psi_j),\qquad
+\beta_j(u):=\pi(\cM_u\psi_j)=\pi\big(h_u\psi_j+\sigma_{12}(t,\cdot,y,u)\cdot\nabla\psi_j\big),\qquad j=0,\dots,p,
+\end{equation}
+and the integrals $\pi(f_u)$, $\pi(g)$, $\pi(\cL_ug)$, $\pi(\cM_u\partial_yg)$ and $\pi(\partial^2_{yy}g)$. With $\Psi_\theta$ and its derivatives evaluated at $(c(\pi),y,t)$ and $g=g(\cdot,y)$, the residual \eqref{eq:resid} can then be expressed as
+\begin{equation}\label{eq:residual}
+\begin{aligned}
+\mathcal R[V^\theta](t,\pi,y)={}&-\Psi_\theta+\tau\,\partial_t\Psi_\theta-\lambda\big(\pi(g)+\tau\Psi_\theta\big)+\min_{u\in\Uset}\mathbb H_\theta(t,\pi,y;u),\\
+\mathbb H_\theta(t,\pi,y;u)={}&\pi(\cL_ug)+\tau\sum_{j=0}^p\partial_{c_j}\Psi_\theta\,\alpha_j(u)
++\frac\tau2\sum_{j,j'=0}^p\partial^2_{c_jc_{j'}}\Psi_\theta\,\beta_j(u)\beta_{j'}(u)\\
+&+\sigma_2(u)\Big[\pi(\cM_u\partial_yg)+\tau\sum_{j=0}^p\partial^2_{c_jy}\Psi_\theta\,\beta_j(u)\Big]
++\frac{\sigma_2(u)^2}2\Big[\pi(\partial^2_{yy}g)+\tau\,\partial^2_{yy}\Psi_\theta\Big]+\pi(f_u).
+\end{aligned}
+\end{equation}
+We call $\mathbb H_\theta$ the learned Hamiltonian. The derivatives of $\Psi_\theta$ are computed by automatic differentiation with respect to the network inputs $(c,y,t)$, while the integrals are evaluated by quadrature and enter as data. For $m>1$ the second-order terms are summed over the channels $k \in \{1,\dots,m\}$ as in~\eqref{eq:hjb}, with $\beta^k_j(u)=\pi(\cM^k_u\psi_j)$.
+
+\subsection{Nonlinear feature maps}\label{ssec:s3-nonlinear}
+
+The statistics $c(\pi)$ of \cref{ssec:ansatz} are linear in $\pi$. Three of the feature maps of \cref{sec:features} are instead nonlinear functionals $x(\pi)=(x_1(\pi),\dots,x_p(\pi))$, positively homogeneous of degree $d\in\{0,\frac12\}$; that is, $x(a\pi)=a^dx(\pi)$ for any $a>0$. They enter the network through
+\begin{equation}\label{eq:s3-ansatz-nonlinear}
+V^\theta(t,\pi,y)=\pi\big(g(\cdot,y)\big)+\tau\,\Psi_\theta\big(c_0(\pi),x(\pi),y,t\big),\qquad
+\Psi_\theta(c_0,x,y,t):=c_0\,\mathcal N_\theta\big(x/c_0^{\,d},y,t\big),
+\end{equation}
+so the network input $\iota(\pi):=x(\pi)/c_0(\pi)^d$ is scale invariant, just as $\iota(\pi)=(c_1/c_0,\dots,c_p/c_0)$ is for linear features. Fixed smooth transformations of $\iota$, such as the standardization of moments in \cref{ssec:linear}, are treated as the first layer of $\mathcal N_\theta$ and need no separate treatment.
+
+With nonlinear features, the residual changes only through the chain rule. For a linear feature, the pairings $\alpha_j(u)$ and $\beta_j(u)$ of~\eqref{eq:pairings} are the derivatives of $c_j$ in the directions $\cL_u^*\pi$ and $\cM_u^*\pi$. For a nonlinear feature we use the same derivatives and add its curvature: for $j=1,\dots,p$,
+\begin{equation}\label{eq:s3-tilde}
+\tilde\alpha_j(u):=Dx_j(\pi)[\cL_u^*\pi],\qquad
+\tilde\beta_j(u):=Dx_j(\pi)[\cM_u^*\pi],\qquad
+\tilde\gamma_j(u):=D^2x_j(\pi)[\cM_u^*\pi,\cM_u^*\pi].
+\end{equation}
+The residual is then given by~\eqref{eq:residual} with $\partial_{c_j}$, $\alpha_j$, $\beta_j$ replaced by $\partial_{x_j}$, $\tilde\alpha_j$, $\tilde\beta_j$ for $j\ge1$, plus one new term in $\mathbb H_\theta$, the It\^o correction
+\begin{equation}\label{eq:residual-nonlinear}
+\frac\tau2\sum_{j=1}^p\partial_{x_j}\Psi_\theta\,\tilde\gamma_j(u),
+\end{equation}
+which accounts for the curvature of $x$.
+
+\subsection{Computing the control}\label{ssec:control}
+
+\subsubsection{Greedy policies}\label{ssec:s3-greedy}
+
+We define the greedy policy of the value network by the minimizer of the learned Hamiltonian
+\[
+u^\theta(t,\pi,y)\in\argmin_{u\in\Uset}\mathbb H_\theta(t,\pi,y;u).
+\]
+It may be used inside the residual during training and as the feedback at deployment. The residual needs only the minimum value, whose derivative with respect to $\theta$ is that of $\mathbb H_\theta$ at a fixed minimizer wherever the minimizer is unique (Danskin's theorem), so the minimizer is not differentiated.
+
+Numerically, minimization is carried out at every collocation point in every optimization step and at every decision of a deployed controller, so it has to be fast and reliable. The structure of $\mathbb H_\theta$ provides both. The network enters it only through the derivatives of $\Psi_\theta$ at $(c(\pi),y,t)$, which do not depend on $u$, and the control enters only through the model pairings. The derivatives of the network are therefore computed once per point, and the search over $\Uset$ requires no further evaluations of the network. A useful special case is when the coefficients and the running cost are polynomial in $u$ and $\sigma_2$ is not controlled: then $\mathbb H_\theta$ is an explicit polynomial in $u$ whose coefficients are formed once from the network derivatives and the pairings. In our benchmarks it is a quadratic, which is possibly indefinite because it contains the curvature of the network, and we minimize it exactly over the box $U$; when $\sigma_2$ is controlled, a one-dimensional search over the observation-noise level is added. See \cref{ssec:appD-greedy} for more details.
+
+\subsubsection{Actor--critic policies}\label{ssec:actor}
+
+The greedy policy needs derivatives of the network and a minimization at every decision. An actor network amortizes this work by learning an explicit feedback control function. The actor $\mathcal A_\phi(\iota(\pi),y,t)\in\R^q$ has the same inputs and architecture as $\mathcal N_\theta$, and the deployed control is its componentwise projection $\operatorname{clip}_\Uset\mathcal A_\phi$. Training alternates two least-squares solves, each on a fresh collocation sample: a critic step fits the value network to the policy-evaluation equation of the current actor, with $\mathbb H_\theta$ evaluated at the actor's control instead of minimized, and an actor step fits the actor to the greedy controls of the frozen value network.\footnote{The actor step is thus a regression onto the pointwise minimizers of the learned Hamiltonian (similar to Howard policy iteration) rather than a minimization of the learned Hamiltonian over the actor's parameters (similar to e.g.~\citet{cohen2025actorcritic}). The latter approach could also easily be implemented and would be helpful when the pointwise minimization is intractable.}
+
+\subsection{Training}\label{ssec:training}
+
+The training loss is the mean squared residual under a collocation measure $\mu$ on triples $(t,\pi,y)$,
+\begin{equation}\label{eq:loss}
+\mathcal J(\theta)=\E_{(t,\pi,y)\sim\mu}\Big[\big|\mathcal R[V^\theta](t,\pi,y)\big|^2\Big],
+\end{equation}
+which we minimize in the empirical form $\frac1M\sum_{i=1}^M\mathcal R[V^\theta](t_i,\pi_i,y_i)^2$ over a sample of $M=75{,}000$ points drawn from $\mu$. The features and pairings of each sample are computed once, and each optimization step differentiates $\Psi_\theta$ at every point. With the greedy policy, we run a single solve on one fixed sample, and each step assembles $\mathbb H_\theta$ and minimizes it at every point (\cref{ssec:s3-greedy}). With actor--critic training, every critic solve and every actor solve draws a fresh sample of $M$ points: the critic solve minimizes the empirical loss with $\mathbb H_\theta$ evaluated at the projected actor control $\operatorname{clip}_\Uset\mathcal A_\phi(\iota(\pi),y,t)$, and the actor solve then fits the unprojected $\mathcal A_\phi$ by least squares to the greedy controls $u^\theta$ of the frozen value network (\cref{ssec:actor}).
+
+A variety of collocation measures $\mu$ are possible. In our numerics, for the beliefs, we draw from Gaussian mixtures with one to ten components, where each component Gaussian has a mean uniform on $[-m,m]$ for some $m > 0$ depending on the problem, a standard deviation uniform on $[0.2,2]$, and a weight uniform on $[0.3,1]$, and the weights are then rescaled so that the belief has mass one. We sample the observation $y\sim N(0,2.5^2)$ and the time $t \sim \mathrm{Unif}(0,T)$ (\cref{tab:appD-settings}). Overall, this is a reasonably varied measure that has beliefs that are both sharp and broad as well as both unimodal and multimodal.
+
+We solve the empirical least-squares problem with DSGNAR \citep{webb2026dsgnar}, a Gauss--Newton trust-region method with sketched Jacobians designed for high-precision training of physics-informed networks, and stop when the trust-region radius falls below $\Delta_{\min}=10^{-7}$. The networks $\mathcal N_\theta$ and $\mathcal A_\phi$ are SIREN networks \citep{sitzmann2020siren}, multilayer perceptrons with sine activations, whose second derivatives do not decay, which matters because the residual contains the Hessian of the network.
+
+\subsection{Deployment}\label{ssec:deployment}
+
+To test the accuracy of our learned solutions when no direct reference is available, we deploy trained networks as a feedback controller on the physical system~\eqref{eq:signal}--\eqref{eq:obs}, simulated by the Euler--Maruyama scheme with step $\Delta t=1/500$, so with $500T$ steps per episode. The controller sees only the observation path and represents its belief by $N=1024$ weighted particles, which follow the particle form of the Zakai equation under $\Q$:
+\begin{equation}\label{eq:particle-filter}
+\begin{aligned}
+\dd X^i_t&=\big(b_1-\sigma_{12}h\big)(t,X^i_t,Y_t,u_t)\,\dd t+\sigma_1(t,X^i_t,Y_t,u_t)\,\dd B^i_t+\sigma_{12}(t,X^i_t,Y_t,u_t)\,\dd\Ybar_t,\\
+\dd\log\tilde w^i_t&=h(t,X^i_t,Y_t,u_t)\,\dd\Ybar_t-\tfrac12\,h(t,X^i_t,Y_t,u_t)^2\,\dd t,
+\end{aligned}
+\end{equation}
+where $(\Ybar, (B^i)_{i=1}^N)$ are independent $\Q$-Brownian motions and the particles start from independent draws of the initial belief. Since $\pi_t(\phi)=\E^{\Q}[\Lambda_t\phi(X_t)\mid\cF^Y_t]$, the particle measure $\pi^N_t:=N^{-1}\sum_i\tilde w^i_t\,\delta_{X^i_t}$ approximates the unnormalized filter \citep{bain2009}. We discretize~\eqref{eq:particle-filter} with the Euler step of the system, normalize the weights $\{\tilde w_t^i\}$ after each step, and resample systematically when the effective sample size $\big(\sum_i\tilde w^i_t\big)^2/\sum_i(\tilde w^i_t)^2$ falls below $N/2$.
+
+The controller acts at $100T$ equally spaced decision times, one every $0.01$ time units; at each it applies the greedy policy or the actor to the features of $\pi^N$ and holds the control for five Euler steps. The deployed policy is thus a piecewise-constant feedback of the belief, evaluated at an approximate belief.
+
+The particle measure is atomic, so it has no density in $L^2_\gamma$, but every feature map extends to it. Linear features and the pairings~\eqref{eq:pairings} become weighted sums over the particles. For the nonlinear maps, we smooth the particles with the Gaussian kernel $\phi_\varepsilon$, evaluate the resulting density on the fixed grid, and apply the same quadrature as in training.
+
+% ====================================================================
+% s4_features
+% ====================================================================
+\section{Feature maps for densities}\label{sec:features}
+
+The value network of \cref{ssec:ansatz} reads the belief through a \emph{feature map} $\pi\mapsto x(\pi)\in\R^p$. We compare eight of them, each based on some intuition for what might be the best way to represent a belief $\pi$ with finitely many coordinates. Five of these feature maps are linear, which is to say that a dictionary $\psi_1,\dots,\psi_p$ of functions of the hidden state is fixed, the features are the statistics $c_j(\pi)=\pi(\psi_j)$, and the network reads $c_j/c_0$ with $c_0=\pi(1)$ the mass, or, for the standardized moments, a fixed invertible function of these ratios. For these linear features, the residual needs only the model pairings \eqref{eq:pairings}. The other three feature maps we develop are nonlinear. One applies a quantile transform, another a square root, and the third a logarithm to the density before integrating. They need the derivatives $Dx_j$ and $D^2x_j$ of \cref{ssec:s3-nonlinear}, and each has its own normalization to a scale-invariant input. \Cref{tab:features} summarizes the maps.
+
+We write the constructions for a scalar signal ($n=1$). Throughout this section, let $\varphi(\cdot\,;m,v)$ be the Gaussian density with mean $m$ and variance $v$, $\phi$ and $\Phi$ the standard normal density and distribution function, $\phi_\varepsilon(x):=\varepsilon^{-1}\phi(x/\varepsilon)$, $\pi^\varepsilon:=\pi*\phi_\varepsilon$ and $\bar\pi:=\pi/c_0$.
+
+For the precise hyperparameters of each feature map as they are implemented in this paper, see \cref{tab:appB-params}.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Feature map & $\psi_j(x)$ or $x_j(\pi)$ & Input & Degree & $p$ & It\^o\\
+\midrule
+\multicolumn{6}{@{}l}{Linear dictionaries, $c_j=\pi(\psi_j)$}\\
+\quad Hermite & $\propto H_{j-1}(x/\delta)\,e^{-x^2/2\delta^2}$ & $c_j/c_0$ & $1$ & $40$ & no\\
+\quad Gaussian RBF & $e^{-(x-a_j)^2/2s^2}$ & $c_j/c_0$ & $1$ & $40$ & no\\
+\quad Fourier & $\cos\omega_jx,\ \sin\omega_jx$ & $c_j/c_0$ & $1$ & $40$ & no\\
+\quad Smoothed CDF & $\Phi((x-a_j)/s)$ & $c_j/c_0$ & $1$ & $40$ & no\\
+\quad Standardized moments & $x^j$ & see \eqref{eq:s4-moments} & $1$ & $20$ & no\\
+\midrule
+\multicolumn{6}{@{}l}{Nonlinear feature maps}\\
+\quad L-moment (quantile) & $\int_0^1\varpi_j\,\bar{\mathsf F}^{-1}\,\dd q$ & $x_j$ & $0$ & $40$ & yes\\
+\quad Square-root (Hellinger) & $\int\psi_j\sqrt{c_0\,\mathrm{sp}_\eta(\bar\pi^\varepsilon)}\,\dd\xi$ & $x_j/\sqrt{c_0}$ & $\tfrac12$ & $40$ & yes\\
+\quad Local-entropy & $\int\psi_j\,\Lambda_\eta(\bar\pi^\varepsilon)\,\dd\xi$ & $x_j$ & $0$ & $40$ & yes\\
+\midrule
+\multicolumn{6}{@{}l}{Tensor dictionaries for $n=2$ (\cref{ssec:tensor})}\\
+\quad Tensor Hermite & Hermite, total degree $\le19$ & $c_j/c_0$ & $1$ & $210$ & no\\
+\quad Tensor RBF & RBF products, $14\times14$ & $c_j/c_0$ & $1$ & $196$ & no\\
+\quad Tensor CDF & CDF products, $14\times14$ & $c_j/c_0$ & $1$ & $196$ & no\\
+\bottomrule
+\end{tabular}
+\caption{The feature maps. Degree is the degree of positive homogeneity of $x_j$ in $\pi$, and the network input divides by $c_0$ to that power. The last column says whether the residual needs the It\^o correction~\eqref{eq:residual-nonlinear}. Parameters are listed in \cref{tab:appB-params}.}
+\label{tab:features}
+\end{table}
+
+\subsection{Linear dictionaries}\label{ssec:linear}
+
+A bounded $\psi : \R \to \R$ defines a continuous linear functional on $L^2_\gamma$ once $\gamma>n/2$, since $|\pi(\psi)|\le\norm{\rho_\gamma^{-1}\psi}_{L^2}\norm{\pi}_0$. The derivatives $\psi_j'$ and $\psi_j''$ that enter \eqref{eq:pairings} are easily computed and explicit for all five dictionaries.
+
+\paragraph{Hermite features.} The Hermite functions $\psi_j(x)=N_jH_{j-1}(x/\delta)\,e^{-x^2/(2\delta^2)}$, with $H_k$ the Hermite polynomial of degree $k$, a length scale $\delta$ and normalizing constants $N_j$, form an orthonormal basis of $L^2(\R)$, and the Hermite features are the first $p$ coefficients of $\pi$ in this basis.
+
+\paragraph{Gaussian RBF features.} These are bumps $\psi_j(x)=e^{-(x-a_j)^2/(2s^2)}$ with equispaced centers $a_j$ and a common width $s$. Compared to the Hermite features, this map sacrifices orthonormality in $L^2$ in return for a denser probing of the non-negative cone $L^2_+ = \{\pi\in L_\gamma^2 : \pi \geq 0\}$, where the densities of practical interest lie.
+
+\paragraph{Fourier features.} The Fourier features sample the characteristic function at frequencies $0<\omega_1<\dots<\omega_{p/2}$, with $\psi_{2j-1}(x)=\cos\omega_jx$, $\psi_{2j}(x)=\sin\omega_jx$. Equivalently, $c_{2j-1}+i\,c_{2j}=\widehat\pi(\omega_j)$.
+
+\paragraph{Smoothed CDF features.} These are functions $\psi_j(x)=\Phi((x-a_j)/s)$, where $\Phi$ is the cumulative distribution function of a standard Gaussian and the $a_j$ are equispaced on an interval. They act as smooth approximations of the indicator function $\mathbf{1}_{(a_j,\infty)}$ for small $s > 0$. In particular, as $s \downarrow 0$, $c_j/c_0$ tends to $\bar\pi((a_j,\infty))$, and so the features can be thought of as reading from the cumulative distribution function. These features are the linear counterpart of the nonlinear L-moment features of \cref{ssec:nonlinear}, which instead read the quantile function.
+
+\paragraph{Standardized-moment features.} The raw moments $c_j=\pi(x^j)$, $j=1,\dots,p$, form a linear dictionary, but as network inputs they are heavily correlated and badly scaled. We therefore read the same information through the Gaussian-standardized moments
+\begin{equation}\label{eq:s4-moments}
+\bigl(m_{\bar\pi},\,s_{\bar\pi},\,f_3,\dots,f_p\bigr),\qquad f_j=\frac{\tilde m_j}{(j-1)!!}-\mathbf 1_{\{j\ \mathrm{even}\}},
+\end{equation}
+where $m_{\bar\pi}$ and $s_{\bar\pi}$ are the mean and standard deviation of $\bar\pi$ and $\tilde m_j=\bar\pi\big(((\cdot-m_{\bar\pi})/s_{\bar\pi})^j\big)$ is its $j$-th standardized central moment, so that every $f_j$ vanishes when $\bar\pi$ is Gaussian. On beliefs with positive variance, \eqref{eq:s4-moments} is a fixed smooth invertible function of $(c_1/c_0,\dots,c_p/c_0)$, which we treat as the first layer of $\mathcal N_\theta$ (\cref{ssec:s3-nonlinear}). The head is therefore that of~\eqref{eq:ansatz}, the features carry the information of the raw moments, and the residual is~\eqref{eq:residual}.
+
+For this map, we use $p = 20$ features rather than the standard $p = 40$, as the higher standardized moments tend to be numerically unstable.
+
+\subsection{Nonlinear feature maps}\label{ssec:nonlinear}
+
+The observation noise acts on the belief through the operators $(\cM^k)^*$ of \eqref{eq:operators}, which have two parts:
+\begin{equation}\label{eq:wfr}
+(\cM^k)^*\pi=\underbrace{h_k\,\pi}_{\text{reweighting}}\;-\;\underbrace{\diver(\sigma_{12}e_k\,\pi)}_{\text{transport}}.
+\end{equation}
+The first is the Bayes update of classical filtering, which acts on the density multiplicatively. The second, present only when the signal and observation noises are correlated, moves mass at velocity $\sigma_{12}e_k$. They are tangent vectors of the Hellinger (Fisher--Rao) and the Wasserstein geometries respectively, and their sum is a tangent vector of the Wasserstein--Fisher--Rao, or Hellinger--Kantorovich, geometry of positive measures \citep{liero2018,chizat2018}.
+
+The three feature maps we consider share a construction. They smooth the normalized belief, $\bar\pi^\varepsilon=\bar\pi*\phi_\varepsilon$, apply a nonlinear function, pointwise or through the quantile transform, and integrate against fixed windows. We smooth because $\bar\pi^\varepsilon(\xi)$ is then an integral of $\pi$ against the smooth function $\phi_\varepsilon(\xi-\cdot)$, so each map is defined on particle beliefs as well as on densities (\cref{ssec:deployment}), and its derivatives in the directions $\cL_u^*\pi$ and $\cM_u^*\pi$, which contain derivatives of $\pi$, can be moved onto $\phi_\varepsilon$ by integration by parts, as in~\eqref{eq:transfer}. \Cref{prop:ito} computes the residual for this construction.
+
+\paragraph{L-moment features.} In one dimension, the Wasserstein-2 metric for probability measures admits a simple form: $W_2(\mu,\nu)=\norm{F_\mu^{-1}-F_\nu^{-1}}_{L^2(0,1)}$, where $F_\mu^{-1}$ is the quantile function of $\mu$ \citep[Chapter~2]{santambrogio2015}. The coefficients of the quantile function in an orthonormal basis of $L^2(0,1)$ are therefore natural features. Let $\mathsf K_\xi(z):=\Phi((\xi-z)/\varepsilon)$, so that $\bar{\mathsf F}(\xi):=\bar\pi(\mathsf K_\xi)$ is the smoothed distribution function of $\bar\pi^\varepsilon$. With the shifted Legendre polynomials $\varpi_j(q)=\sqrt{2j-1}\,P_{j-1}(2q-1)$, we set
+\begin{equation}\label{eq:lmoment}
+x_j(\pi)=\int_0^1\varpi_j(q)\,\bar{\mathsf F}^{-1}(q)\,\dd q,\qquad j=1,\dots,p.
+\end{equation}
+Up to the factor $\sqrt{2j-1}$, $x_j$ is the $j$-th L-moment of $\bar\pi^\varepsilon$ \citep{hosking1990}. The features are invariant under scaling of $\pi$, and the network reads them directly.
+
+Thankfully, the quantiles themselves never have to be computed. The substitution $q=\bar{\mathsf F}(\xi)$ turns~\eqref{eq:lmoment} into the ordinary integral $x_j(\pi)=\int_\R\xi\,\varpi_j(\bar{\mathsf F}(\xi))\,\bar\pi^\varepsilon(\xi)\,\dd\xi$, which can be evaluated using quadrature.
+
+\paragraph{Square-root (Hellinger) features.} The reweighting part of \eqref{eq:wfr} suggests the map $\pi\mapsto\sqrt\pi$, which turns the Hellinger distance into the $L^2$ distance. We integrate a smoothed and floored square root against Gaussian bumps $\psi_j$ on the centers of the RBF dictionary, with a slightly larger width (\cref{tab:appB-params}):
+\begin{equation}\label{eq:sqrt}
+x_j(\pi)=\int_\R\psi_j(\xi)\sqrt{c_0\mathrm{sp}_\eta\bigl(\bar\pi^\varepsilon(\xi)\bigr)}\,\dd\xi,\qquad \mathrm{sp}_\eta(r)=\tfrac12\Bigl(r+\sqrt{r^2+4\eta^2}\Bigr).
+\end{equation}
+The smooth floor $\mathrm{sp}_\eta$ at level $\eta>0$ keeps the derivatives of the square root bounded and moves each feature by at most $\sqrt{c_0\eta}\,\norm{\psi_j}_{L^1}$. The features are homogeneous of degree $\frac12$, so the network reads $x_j/\sqrt{c_0}$.
+
+\paragraph{Local-entropy features.} The third map reads features from the log-density. We weight the logarithm by the density and integrate against the same bumps as before, i.e.
+\begin{equation}\label{eq:entropy}
+x_j(\pi)=\int_\R\psi_j(\xi)\,\Lambda_\eta\bigl(\bar\pi^\varepsilon(\xi)\bigr)\,\dd\xi,\qquad\Lambda_\eta(r)=r\log\mathrm{sp}_\eta(r).
+\end{equation}
+The function $\Lambda_\eta$ is a smooth regularization of $r\log r$, so $x_j$ is a regularized negative entropy of $\bar\pi^\varepsilon$ localized by the window $\psi_j$. The features are homogeneous of degree $0$.
+
+\subsection{Beyond one dimension}\label{ssec:tensor}
+
+For the two-dimensional M benchmarks we use tensor versions of three linear dictionaries (\cref{tab:features}): products of one-dimensional Hermite functions of total degree at most $19$, products $\psi_i(x_1)\psi_j(x_2)$ of Gaussian RBF features on a $14\times14$ grid of centers, and products $\Phi((x_1-a_i)/s)\,\Phi((x_2-a_j)/s)$ on the same grid, which smooth the bivariate distribution function. As our focus is on the solution of the (already infinite-dimensional) HJB equation, we do not further explore adaptive methods for feature extraction, which we expect are needed to avoid the curse of dimensionality when the dimension of the hidden state is high.
+
+% ====================================================================
+% s5_benchmarks
+% ====================================================================
+\section{Benchmarks and evaluation protocol}\label{sec:benchmarks}
+
+We test the method on nine problems in four families: G (linear--Gaussian), A (asymmetric double well), B (unstable drift) and M (two-dimensional ring oscillator). Each family pairs an uncontrolled (G1, A1, B1, M1) problem, whose value can be computed independently on arbitrary beliefs, with one or two controlled problems (G2, G3, A2, B2, M2), on which we assess the solver accuracy through the feedback control deployed through a particle filter or, in the Gaussian case, against a known benchmark exclusive to Gaussian beliefs. \Cref{app:benchmarks,app:references,app:estimator} give the constants, the reference solvers and the closed-loop estimator.
+
+\subsection{The benchmark suite}\label{ssec:suite}
+
+All benchmarks have a scalar observation started at $Y_0=0$, discount $\lambda=0.1$ in the cost \eqref{eq:cost}, and independent Brownian motions $B$ and $W$; the horizon is $T=1$ for the G family, $T=5$ for the A family and $T=3$ for the B and M families, and the signal is one-dimensional except in the M family, where $n=2$. Each control takes values in $[-1,1]$, except the observation-noise control $u_\nu\in[0,1]$, and is charged a quadratic cost. The equations below give the controlled dynamics; setting $u=0$ gives the uncontrolled problem in each family. \Cref{tab:benchmarks} lists the problems, and \cref{fig:benchmarks} shows the drift and cost of the three nonlinear families.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcllll@{}}
+\toprule
+ & & \multicolumn{3}{c}{Controls} & \\
+\cmidrule(lr){3-5}
+Code & $n$ & steering & information & observation noise & Value reference(s)\\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Linear--Gaussian}}\\
+G1 & 1 & \multicolumn{3}{c}{none} & closed form\\
+G2 & 1 & $u_{\mathrm{rev}},\,u_\kappa,\,u_{h_2}$ & $u_{h_1},\,u_\sigma$ & --- & finite differences\\
+G3 & 1 & $u_1,\,u_2$ & $u_3$ & --- & finite differences\\
+\addlinespace
+\multicolumn{6}{@{}l}{\textit{Asymmetric double well}}\\
+A1 & 1 & \multicolumn{3}{c}{none} & kernel PDE in $(x,y)$\\
+A2 & 1 & $u_p$ & $u_\sigma$ & $u_\nu$ & bounds \eqref{eq:s5-bounds}, RL\\
+\addlinespace
+\multicolumn{6}{@{}l}{\textit{Unstable drift}}\\
+B1 & 1 & \multicolumn{3}{c}{none} & kernel PDE in $(x,y)$\\
+B2 & 1 & $u_p,\,u_{\mathrm{obs}}$ & $u_\sigma$ & --- & bounds \eqref{eq:s5-bounds}, RL\\
+\addlinespace
+\multicolumn{6}{@{}l}{\textit{Two-dimensional ring oscillator}}\\
+M1 & 2 & \multicolumn{3}{c}{none} & kernel PDE in $(x_1,x_2,y)$\\
+M2 & 2 & $u_{\mathrm{rad}},\,u_{\mathrm{rot}}$ & $u_\sigma$ & $u_\nu$ & bounds \eqref{eq:s5-bounds}, RL\\
+\bottomrule
+\end{tabular}
+\caption{The benchmark suite. Steering controls move the signal or the observed state, information controls change what the observation reveals about the signal (the correlation controls $u_\sigma$ and $u_3$ also move the signal), and observation-noise controls scale $\sigma_2$.}
+\label{tab:benchmarks}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/benchmarks.pdf}
+\caption{Uncontrolled signal drift and cost functions of the nonlinear families. (a) A: stable equilibria at $\pm1$ (filled circles) and a cost that rewards the left well three times as much as the right. (b) B: the drift has an unstable equilibrium at the origin (open circle). Note that costs for this problem depend on the observation (inset) in addition to the hidden state. (c) M: streamlines of the uncontrolled drift, which attracts mass to the unit circle (dashed) and rotates it counterclockwise; the shading is the cost, lowest near $e_1=(1,0)$.}
+\label{fig:benchmarks}
+\end{figure}
+
+\paragraph{Linear--Gaussian (G) family.}
+The G problems have affine coefficients\footnote{Affine coefficients are unbounded, so the linear--Gaussian family technically falls outside \cref{ass:main}(a). Nonetheless, the residual~\eqref{eq:residual} remains well-defined. Boundedness is required in \cref{ass:main}(a) primarily so that the Zakai equation \eqref{eq:zakai} for the belief $\pi$ has a well-defined solution in $L^2_\gamma$. For the Gaussian mixtures sampled here, $\pi$ is a process of Gaussian mixtures and so remains in $L^2_\gamma$ without issue.} and quadratic costs,
+\begin{equation}\label{eq:benchG}
+\begin{alignedat}{2}
+&\text{G2:}\quad&\dd X_t&=\bigl((\vartheta+u_{\mathrm{rev}})X_t+(\kappa+u_\kappa)Y_t\bigr)\dd t+\sigma_1\,\dd B_t+(\sigma_{12}+u_\sigma)\,\dd W_t,\\
+&&\dd Y_t&=\bigl((h_1+u_{h_1})X_t+(h_2+u_{h_2})Y_t\bigr)\dd t+\sigma_2\,\dd W_t,\\
+&\text{G3:}\quad&\dd X_t&=(\vartheta X_t+\kappa Y_t+u_1)\,\dd t+\sigma_1\,\dd B_t+(\sigma_{12}+u_3)\,\dd W_t,\\
+&&\dd Y_t&=(h_1X_t+h_2Y_t+u_2)\,\dd t+\sigma_2\,\dd W_t,
+\end{alignedat}
+\end{equation}
+with running cost $f=\xi^\intercal C\xi+|u|^2$ and terminal cost $g=\xi^\intercal C\xi$ in $\xi=(x,y)^\intercal$, where $C=\bigl(\begin{smallmatrix}1&1/4\\1/4&1/2\end{smallmatrix}\bigr)$, and a stable signal: $\vartheta=h_2=-1$, $\kappa=h_1=\sigma_{12}=\tfrac12$ and $\sigma_1=\sigma_2=1$. Problem G2 allows for multiplicative control of the drifts, as well as the noise correlation, whereas G3 allows for additive control of the drifts plus the same correlation. With the control $u=0$ fixed, G2/G3 simplify to G1, whose solution is known in closed form. The reference solutions of this family need no approximation of the filter: the uncontrolled value is explicit, and, on Gaussian beliefs, the controlled problems reduce exactly to a three-dimensional HJB equation (\cref{lem:reduction}), whose finite-difference solution gives a reference value and a reference control to compare against.
+
+\paragraph{Asymmetric double well (A) family.}
+The A problems replace the linear drifts by bounded nonlinear ones; the signal is bistable, with wells at $\pm1$,
+\begin{equation}\label{eq:benchA}
+\begin{aligned}
+\dd X_t&=\Bigl(4\tanh X_t\Bigl(1-\frac{\tanh^2X_t}{\tanh^21}\Bigr)+u_p\Bigr)\dd t+\sigma_1\,\dd B_t+(\sigma_{12}+u_\sigma)\,\dd W_t,\\
+\dd Y_t&=\tanh(h_1X_t+h_2Y_t)\,\dd t+\sigma_2\bigl(1-\tfrac12u_\nu\bigr)\,\dd W_t,\\
+g(x)&=4-3\,e^{-(x+1)^2/(2w^2)}-e^{-(x-1)^2/(2w^2)},\qquad f=g+u_p^2+u_\sigma^2+\tfrac14u_\nu^2,
+\end{aligned}
+\end{equation}
+with $w=0.35$ and the noise and observation constants of the G family. The cost rewards the left well three times as much as the right, and so the controller is encouraged to push the signal there. A2 also includes the option for the controller to pay for a less noisy observation through $u_\nu\in[0,1]$.
+
+\paragraph{Unstable drift (B) family.}
+The B problems have the bounded drifts
+\begin{equation}\label{eq:benchB}
+\begin{aligned}
+\dd X_t&=\bigl(\tfrac13\tanh X_t+u_p\bigr)\,\dd t+\sigma_1\,\dd B_t+(\sigma_{12}+u_\sigma)\,\dd W_t,\\
+\dd Y_t&=\bigl(\tanh(h_1X_t+h_2Y_t)+u_{\mathrm{obs}}\bigr)\dd t+\sigma_2\,\dd W_t,\\
+g(x,y)&=x^2+1-e^{-y^2/2},\qquad f=g+|u|^2,
+\end{aligned}
+\end{equation}
+with the constants of the A family. The only equilibrium of the signal drift is the origin, and it is unstable in the absence of a control: mass drifts outward, a belief centered near the origin splits into two spreading modes, and no exact finite-dimensional reduction of the filter is known. The cost penalizes excursions of both the signal and the observed state.
+
+\paragraph{Two-dimensional ring oscillator (M) family.}
+The M problems have a planar signal observed through its first coordinate. With $x^\perp=(-x_2,x_1)$,
+\begin{equation}\label{eq:benchM}
+\begin{aligned}
+\dd X_t&=\frac{\tanh(1-|X_t|^2)X_t+X_t^\perp+u_{\mathrm{rad}}X_t+u_{\mathrm{rot}}X_t^\perp}{\sqrt{1+|X_t|^2}}\,\dd t+\dd B_t+(1+u_\sigma)e_2\,\dd W_t,\\
+\dd Y_t&=\tanh(X_{1,t}-Y_t)\,\dd t+\bigl(1-\tfrac12u_\nu\bigr)\,\dd W_t,\\
+g(x)&=4\bigl(1-e^{-2|x-e_1|^2}\bigr),\qquad f=g+u_{\mathrm{rad}}^2+u_{\mathrm{rot}}^2+u_\sigma^2+\tfrac14u_\nu^2,
+\end{aligned}
+\end{equation}
+where $B$ is two-dimensional and the shared noise $W$ loads only the second coordinate. Without noise and control the drift attracts mass to the unit circle and rotates it counterclockwise. Points that are mirror images under $x_2\mapsto-x_2$ produce the same observation drift and are told apart only through the subsequent rotation, so beliefs have curved, crescent-shaped supports that no one-dimensional problem produces. The cost rewards occupancy near $e_1$, where the upper and lower halves of the ring meet. M1 tests the tensor feature maps of \cref{ssec:tensor}. In M2, $u_{\mathrm{rad}}$ pushes mass across the ring, $u_{\mathrm{rot}}$ scales the rotation by $1+u_{\mathrm{rot}}\in[0,2]$, $u_\sigma$ scales the coupling of $W$ to $X_2$, and $u_\nu$ scales the observation noise as in A2.
+
+\subsection{Reference solutions}\label{ssec:references}
+
+Without control, the value is linear in the belief, $V(t,\pi,y)=\pi(j^0(t,\cdot,y))$, where the kernel $j^0$ solves a backward Kolmogorov equation for $(X,Y)$ (\cref{rem:structure}). For G1 the kernel is quadratic, $j^0(t,x,y)=\xi^\intercal P(T-t)\xi+r(T-t)$, where $P$ and $r$ solve linear Lyapunov equations (\cref{ssec:appE-lyapunov}). With $\tau=T-t$ the value is
+\begin{equation}\label{eq:s5-vstar}
+V^*(t,\pi,y)=P_{11}(\tau)\,\pi(x^2)+2P_{12}(\tau)\,y\,\pi(x)+\bigl(P_{22}(\tau)y^2+r(\tau)\bigr)\,\pi(1),
+\end{equation}
+which depends on the belief only through its mass and first two moments. For A1, B1 and M1 we solve the kernel equation by finite differences, in two space variables for A1 and B1 and in three for M1, and pair the kernel with each belief by quadrature, so these references apply to arbitrary mixtures (\cref{ssec:appE-solvers}).
+
+For G2 and G3 the signal drift and the observation function stay affine in $x$ for every value of the controls, so Gaussian beliefs remain Gaussian. Write $h_1(u)$ and $\sigma_{12}(u)$ for the controlled observation gain and correlation of \eqref{eq:benchG}: $h_1+u_{h_1}$ and $\sigma_{12}+u_\sigma$ in G2, $h_1$ and $\sigma_{12}+u_3$ in G3.
+
+\begin{lemma}[Conditionally Gaussian reduction]\label{lem:reduction}
+Consider benchmark G2 or G3. Recall that $\varphi(\cdot; m,v)$ denotes the density of a normal random variable with mean $m$ and variance $v$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For every admissible control, the cone $\{c\,\varphi(\cdot\,;m,v):c>0,\ m\in\R,\ v>0\}$ is invariant under the controlled Zakai equation \eqref{eq:zakai}: the solution started from $c\,\varphi(\cdot\,;m,v)$ is $c_t\,\varphi(\cdot\,;m_t,v_t)$, where $(m_t,v_t)$ is the Kalman--Bucy filter with the controlled gain $\Gamma(v,u)=h_1(u)v/\sigma_2+\sigma_{12}(u)$.
+\item $V(t,c\,\varphi(\cdot\,;m,v),y)=c\,\mathsf V(t,m,v,y)$, where $\mathsf V$ is the value function of the control problem with state $(m,v,y)$, dynamics \eqref{eq:appE-reduced-sde} and formal Hamilton--Jacobi--Bellman equation \eqref{eq:s5-reduced-hjb}.
+\end{enumerate}
+\end{lemma}
+
+The proof is in \cref{ssec:appE-proof}. We solve the reduced equation by finite differences on a grid in $(m,v,y)$ for the correction $\mathsf V-\mathsf V_A$, where $\mathsf V_A(t,m,v,y):=V^*(t,\varphi(\cdot\,;m,v),y)$ is the G1 value on Gaussian beliefs; the correction has terminal data 0. The reduction applies only to Gaussian beliefs, so the reference $V^{\mathrm{ref}}$ of G2 and G3 is defined only there. The same solution gives a reference control $u^{\mathrm{ref}}$, the minimizer in \eqref{eq:s5-reduced-hjb} evaluated with the derivatives of the computed solution.
+
+The controlled nonlinear problems A2, B2 and M2 have no reference value, but they have two computable bounds. The control $u\equiv0$ turns them into A1, B1 and M1, so the value of each lies below the kernel value of its uncontrolled partner at every $(t,\pi,y)$. A controller that sees $(X,Y)$ does no worse than one that sees only $Y$, so the value lies above the belief average of the value $V^{\mathrm{FI}}$ of the \emph{full-information oracle} with the same dynamics, costs and control set. In terms of \cref{prop:structure}(i), $V(t,\pi,y)=\inf_u\pi(j^u(t,\cdot,y))$, where $j^0$ is the uncontrolled kernel and $j^u\ge V^{\mathrm{FI}}$ for every $u$. At the initial belief $\pi_0$,
+\begin{equation}\label{eq:s5-bounds}
+\E_{x\sim\pi_0}\bigl[V^{\mathrm{FI}}(0,x,y_0)\bigr]\;\le\;V(0,\pi_0,y_0)\;\le\;\E_{x\sim\pi_0}\bigl[j^0(0,x,y_0)\bigr].
+\end{equation}
+The value $V^{\mathrm{FI}}$ of the full-information oracle solves a low-dimensional HJB equation in $(t,x,y)$, which we solve by finite differences. We deploy its optimal feedback on the true state, on the same Brownian motion samples as the other policies, and its realized cost $J_{\mathrm{FI}}$ is the lower reference of the closed-loop results (\cref{ssec:appE-solvers}).
+
+\subsection{Accuracy metrics}\label{ssec:metrics}
+
+Let $V^\theta$ be a trained value network and $V^{\mathrm{ref}}$ the reference (available in generality for G1, A1, B1, M1). On 16{,}384 held-out beliefs we report the mean and 95th-percentile relative errors
+\begin{equation}\label{eq:s5-relerr}
+\frac{\E\,\abs{V^\theta-V^{\mathrm{ref}}}}{\E\,\abs{V^{\mathrm{ref}}}},\qquad
+\frac{q_{0.95}\bigl(\abs{V^\theta-V^{\mathrm{ref}}}\bigr)}{\E\,\abs{V^{\mathrm{ref}}}},
+\end{equation}
+and the root-mean-square residual of \eqref{eq:residual}. The held-out beliefs come from an evaluation measure that is the collocation measure of \cref{ssec:training} with the component means restricted to $[-2,2]$ for every benchmark, drawn with an independent seed. For G2 and G3, the value errors are measured on held-out beliefs with a single Gaussian component, where $V^{\mathrm{ref}}$ is defined, but the residual loss is still reported for the full sample of mixtures. On these two problems and for Gaussian beliefs, we also compare the control of the trained policy with $u^{\mathrm{ref}}$ and report the mean $\ell_1$ control error relative to $\E\norm{u^{\mathrm{ref}}}_1$.
+
+When possible (i.e.~for G1, G2, G3, A1, B1, M1), to separate approximation error from optimization error, we fit the same architecture, with the same feature map and ansatz, directly to the reference values by least squares, and call the mean relative error of this fit the \emph{regression error}.
+
+\subsection{Closed-loop evaluation}\label{ssec:closed-loop-protocol}
+
+As a way of evaluating the accuracy of the learned control for A2, B2, M2, and as a secondary check for G2, G3, we evaluate the controls in closed loop as in \cref{ssec:deployment} from the two initial beliefs of \cref{tab:appC-parameters}, where $\tfrac12N(\pm1,0.0625)$ and $\tfrac12N((0,\pm1),0.0625I_2)$ denote the balanced mixtures $\tfrac12N(-1,0.0625)+\tfrac12N(1,0.0625)$ on A2 and $\tfrac12N((0,-1),0.0625I_2)+\tfrac12N((0,1),0.0625I_2)$ on M2. For each policy and initial belief we simulate 50{,}000 episodes. All policies at an initial belief share the initial states, the noise and the filter randomness, so differences between policies are paired episode by episode. The estimated cost $\widehat J$ of a policy is the mean cost of its 50{,}000 episodes (\cref{app:estimator}). For G2 and G3 we report the gap to the reference value, $(\widehat J-V^{\mathrm{ref}})/\abs{V^{\mathrm{ref}}}$. For A2, B2 and M2 we report the improvement over no control, $\widehat J_0-\widehat J$, and the fraction $(\widehat J_0-\widehat J)/(\widehat J_0-J_{\mathrm{FI}})$ of the gap between no control and the full-information oracle that it closes; a fraction of one would mean matching a controller that sees the signal perfectly and always makes the optimal decision.
+
+% ====================================================================
+% s6a_accuracy
+% ====================================================================
+\section{Results}\label{sec:results}
+
+We now demonstrate our numerical method accurately solving the benchmarks. \Cref{ssec:accuracy} measures the accuracy of the learned value functions; \cref{ssec:controlled-lg,ssec:nonlinear-cl,ssec:rl} deploy the learned policies. In particular, \cref{ssec:rl} demonstrates DHGM cleanly outperforming the reinforcement learning methods SAC and PPO and the direct particle method of \citet{lauriere2026particle}. The raw data for this section is reported in \cref{app:tables}.
+
+\subsection{Accuracy of the learned value functions}\label{ssec:accuracy}
+
+\Cref{fig:error-map} shows the mean relative value error of each feature map on the six benchmarks with reference solutions: on G1, A1, B1 and M1 against references valid for arbitrary beliefs, on held-out Gaussian mixtures, and on G2 and G3 against the reduced-equation references on Gaussian beliefs, for the critic trained with the greedy policy.\footnote{On G2 the L-moment networks are trained with seed 1 instead of 0, to avoid a rare poorly trained run.} Each cell also gives the regression error and the held-out RMS residual. Overall performance is very strong. Across the six benchmarks, the best feature map reaches a mean error between \res{G1.err.rbf} (G1) and \res{G2.greedy.err.cdf} (G2).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/error_map.pdf}
+\caption{Mean relative value error (\%) of the residual-trained networks, with the regression error (\%) in parentheses and the held-out RMS residual in brackets. On G2 and G3 (greedy critics) the residual is computed on mixtures and the errors on Gaussian beliefs. Each one-dimensional feature map has $p=40$ features, except the standardized moments ($p=20$).}
+\label{fig:error-map}
+\end{figure}
+
+No feature map is best everywhere: the Gaussian RBF leads on G1, the Hermite functions on A1 and M1, and the smoothed CDF on B1, G2 and G3, although on G2 the four core linear maps are within 20\% of each other. The Hermite map is the most uniform, within a factor of three of the best map on every benchmark; the Fourier map is also within a factor of ten. The standardized-moment map, square-root map, and local-entropy map are underwhelming.
+
+The regression errors in parentheses come from fitting the same architecture directly to reference values, taking the better of a fit from random initialization and one started from the residual-trained network (\cref{ssec:metrics,ssec:appD-regression}). These serve as a heuristic for determining whether the residual-based loss or the lack of expressivity of the features causes poor performance. A small regression error but large residual-trained error (e.g.~in the case of the square-root map for A1 or B1) indicates that the features are expressive enough to learn the solution, but the geometry of the loss in this feature space is hard to optimize.
+
+% ====================================================================
+% s6b_control
+% ====================================================================
+\subsection{From values to feedback: the controlled linear--Gaussian problems}\label{ssec:controlled-lg}
+
+On G2 and G3, the learned control can be evaluated in mean error just like the value since the finite-difference solution of the reduced equation of \cref{lem:reduction} gives both the reference value $V^{\mathrm{ref}}$ and the reference control $u^{\mathrm{ref}}$ on Gaussian beliefs (\cref{ssec:references}). \Cref{tab:g-closed-loop} compares closed-loop costs with $V^{\mathrm{ref}}$ at the initial belief.
+
+In mean error, the controls are learned much less accurately than the values, with the mean control error typically about an order of magnitude larger than the mean value error (\cref{tab:appG-g2,tab:appG-g3}). Even so, most of these policies cost nearly the same as the reference control (\cref{tab:g-closed-loop}). This is unsurprising: near an interior optimum the cost is flat in the control, so control errors typically have only a second-order effect on the cost.
+
+Benchmark G2 shows especially clearly why mean errors should be checked against rollout performance. Its best value and control errors are large, about forty and sixty-five times those of G3, respectively (\res{G2.greedy.err.cdf} against \res{G3.greedy.err.cdf}, and \res{G2.greedy.ctrl.rbf} against \res{G3.greedy.ctrl.cdf}). This is likely because in G3, each control gives a scalar quadratic in the learned Hamiltonian. In G2, however, the controls scale the mean reversion, the observation gain and the correlation, the Kalman gain of \cref{lem:reduction} can vanish and change sign, and the greedy control solves a possibly indefinite quadratic program whose minimizer can jump between faces of the control box (\cref{ssec:appD-greedy}). Nonetheless, as shown in \cref{tab:g-closed-loop}, our DHGM solver achieves near-perfect rollout performance on both G2 and G3 with a suitable feature map. For example, on G2 the greedy Fourier policy has gaps of \res{G2.greedy.gap1.fourier} and \res{G2.greedy.gap2.fourier} at the two initial beliefs and the greedy Hermite policy \res{G2.greedy.gap1.hermite} and \res{G2.greedy.gap2.hermite}, all within two standard errors of zero.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\input{tables/g_closed_loop.tex}%
+\caption{Closed-loop gaps on G2 and G3, i.e.~the cost of each policy minus $V^{\mathrm{ref}}$ at the initial belief, in percent of $V^{\mathrm{ref}}$, from 50{,}000 episodes per initial belief (\cref{ssec:closed-loop-protocol}). Standard errors are \res{G.gapse.min} to \res{G.gapse.max}. The row ``reference feedback'' means the control $u^{\mathrm{ref}}$ deployed through the empirical mean and variance of the same particle filter.}
+\label{tab:g-closed-loop}
+\end{table}
+
+\subsection{Closed-loop control of nonlinear systems}\label{ssec:nonlinear-cl}
+
+On A2, B2 and M2 there are no reference values or controls, and so the closed-loop cost of a policy can only be placed between the no-control cost and the full-information oracle cost $J_{\mathrm{FI}}$ (\cref{ssec:references}). \Cref{fig:gap-closed} shows the fraction of this gap that each policy closes, and \cref{tab:nonlinear-cl} lists the improvements over no control. The optimal value lies somewhere in between, and a fraction well below one does not by itself mean a poor policy, as much of the gap may be irreducible.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/gap_closed.pdf}
+\caption{Fraction of the gap between the no-control and full-information costs closed by each policy, $(\widehat J_0-\widehat J)/(\widehat J_0-J_{\mathrm{FI}})$, on (a,\,d)~A2, (b,\,e)~B2 and (c,\,f)~M2 with the tensor feature maps. Each error bar spans two standard errors from 50{,}000 paired episodes per belief.}
+\label{fig:gap-closed}
+\end{figure}
+
+A2 provides a good comparison of the feature maps. The core linear maps (Hermite, Gaussian RBF, Fourier, and CDF) and the L-moment map all perform well, closing \res{A2.fraccore1.lo} to \res{A2.fraccore1.hi} of the gap when evaluated at the belief $N(0,0.25)$ and \res{A2.fraccore2.lo} to \res{A2.fraccore2.hi} of the gap at the mixture belief $\tfrac12N(\pm1,0.0625)$, which places half of the mass in each well. However, the standardized-moment, square-root and local-entropy maps all lag, and at the mixture belief their greedy policies cost more than no control.
+
+Every B2 policy improves on no control by many standard errors. At the belief $N(1.5,0.25)$, which already places the signal on one side of the unstable equilibrium, the policies close \res{B2.frac2.min} to \res{B2.frac2.max} of the gap, so a controller that sees only $Y$ recovers most of the benefit of seeing $(X,Y)$. From $N(0,0.5)$, they close \res{B2.frac1.min} to \res{B2.frac1.max}. This is consistent with a controller that must first learn which side of the unstable equilibrium the signal is on before beginning to effectively act.
+
+M2 is the most difficult benchmark because the controls have a relatively small effect and the signal is two-dimensional. Nonetheless, DHGM is capable of extracting good controls: every policy improves on no control at the prior belief $N(0,I_2)$, each closing about \res{M2.frac1.max} of the gap. At the balanced two-branch mixture $\tfrac12N((0,\pm1),0.0625I_2)$, all six policies improve significantly on no control.
+
+% ====================================================================
+% s6c_rl
+% ====================================================================
+\subsection{Comparison with other methods}\label{ssec:rl}
+
+With DHGM, we train a value network and/or a control network from the HJB equation and deploy the resulting control with a particle filter. Alternatively, one could use deep reinforcement learning, which skips the HJB equation and learns from the environment simulator. We compare DHGM against two such methods on the five controlled benchmarks, one for each of the two usual ways of handling partial observability (belief-state and recurrent agents, cf.~\cref{ssec:related}). We also compare with a recent particle control method \citep[LTY;][]{lauriere2026particle}.
+
+The belief-state baseline is soft actor--critic \citep[SAC;][]{haarnoja2018sac}. It observes $t/T$, $Y_t$ and the 40 Hermite features (210 tensor Hermite features on M2) of the particle filter with $N=1024$ particles that the DHGM policies also use. The recurrent baseline is proximal policy optimization with an LSTM policy \citep[PPO;][]{schulman2017ppo}, which observes $t/T$, $Y_t$, the whitened observation increments since the previous decision and its own previous action. For each benchmark and each of its two initial beliefs we train one run (one seed) of each agent in the closed-loop simulator for $3T\times10^6$ transitions ($30{,}000$ episodes), with the same settings on every benchmark (\cref{tab:appH-config}), and keep the checkpoint with the lowest cost on a separate stream of 512 episodes. On the DHGM side we deploy the Hermite network (the tensor Hermite network on M2) through its greedy policy and through the actor of its actor--critic counterpart. Each model is trained once per benchmark on the collocation measure of \cref{ssec:training}. All policies and the no-control policy are scored on the 50{,}000-episode streams of \cref{ssec:closed-loop-protocol}, so their costs coincide with those of \cref{tab:g-closed-loop,tab:nonlinear-cl}. Differences are paired, and standard errors are over episodes for fixed trained policies. \Cref{app:rl} gives the details.
+
+LTY replaces the filter by $N=1024$ weighted particles that follow~\eqref{eq:particle-filter} without normalization or resampling. Its loss is the cost~\eqref{eq:s2-separated} with the belief replaced by this particle measure, which it minimizes over one permutation-invariant policy network per decision time, by Adam with gradients taken pathwise through the Euler scheme. We use the published settings of \citet{lauriere2026particle} without tuning, train one policy (one seed) for each benchmark and initial belief, keep the checkpoint with the lowest cost on the same selection stream as the RL baselines, and deploy it through the particle filter of the other policies, on the same streams (\cref{app:rl}).
+
+Notice that the four methods differ in what information they require from the problem (\cref{tab:rl-inputs}). DHGM, with either the greedy or actor--critic policy, requires the coefficients of the dynamics~\eqref{eq:intro_signal}--\eqref{eq:intro_obs} and the cost functions $f,g$. SAC requires the coefficients for its particle filter, simulated paths of the dynamics and sampled costs~\eqref{eq:intro_costfunc}. PPO requires only simulated paths of the dynamics and sampled costs. LTY requires the coefficients and the cost functions, as DHGM does, and simulated paths of the dynamics, as SAC does, although its paths are simulated under the separated formulation in $\Q$ rather than the physical formulation in $\P$.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Required input & DHGM & SAC & PPO & LTY\\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Dynamics}~\eqref{eq:intro_signal}--\eqref{eq:intro_obs}}\\
+\quad coefficients $b_1,\sigma_1,\sigma_{12},b_2,\sigma_2$ & \checkmark & \checkmark & ---$^\dagger$ & \checkmark\\
+\quad simulated paths & --- & \checkmark & \checkmark & \checkmark$^\ddagger$\\
+\addlinespace
+\multicolumn{5}{@{}l}{\textit{Costs}~\eqref{eq:intro_costfunc}}\\
+\quad cost functions $f,g$ & \checkmark & --- & --- & \checkmark\\
+\quad costs along simulated paths & --- & \checkmark & \checkmark & \checkmark$^\ddagger$\\
+\midrule
+Trained on & \begin{tabular}[t]{@{}c@{}}random beliefs\\$(t,\pi,y)$\end{tabular} & \begin{tabular}[t]{@{}c@{}}episodes\\from one $\pi_0$\end{tabular} & \begin{tabular}[t]{@{}c@{}}episodes\\from one $\pi_0$\end{tabular} & \begin{tabular}[t]{@{}c@{}}particle systems\\from one $\pi_0$\end{tabular}\\
+Belief at deployment & particle filter & particle filter & LSTM state & particle filter\\
+\bottomrule
+\end{tabular}
+\caption{Inputs required by each method. $^\dagger$PPO uses $\sigma_2$ only to whiten its observation increments. $^\ddagger$LTY simulates the observation and its particles under $\Q$ and computes the costs along these paths from $f,g$, whereas SAC and PPO train on the signal and observation simulated under $\P$ and receive the costs as samples evaluated at the simulated signal (\cref{ssec:appH-env}).}
+\label{tab:rl-inputs}
+\end{table}
+
+In our comparison, SAC, PPO, and LTY have a number of structural advantages. In training, we keep only the best of 30 checkpoints for each SAC, PPO, and LTY run. Further, each SAC or PPO run consumes approximately $6$--$79\times$ more wall-clock time than greedy DHGM, though LTY is about matched (\cref{tab:compute}). Finally, each SAC, PPO, and LTY run needs only to learn the optimal control at one initial belief, but DHGM learns across all initial beliefs in the training measure. Despite all this, DHGM performs substantially better.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\input{tables/rl_compact.tex}%
+\caption{Closed-loop costs at the ten training conditions, on streams of 50{,}000 episodes. DHGM greedy: cost of the greedy policy of the Hermite network (tensor Hermite on M2). $\Delta J$: paired difference from that cost, $\pm$ one standard error, of the DHGM actor, SAC, PPO and LTY (one run per initial belief, \cref{app:rl}). The last two columns are the no-control and full-information costs on the same stream.}
+\label{tab:rl}
+\end{table}
+
+The greedy DHGM policy outperforms SAC, PPO, and LTY at all \BENCHRLDHGMwins{} training conditions, each by at least \res{RL.zmin} paired standard errors (\cref{tab:rl}; the DHGM rows and outlined cells of \cref{fig:transfer} show the same costs on a common scale). On G2 and G3 it attains the reference value within sampling error (\cref{tab:g-closed-loop}), so there its margins over the baselines are their distance from the reference value. Its lead is largest on B2, where the baselines cost \res{RL.B2.1.dJrel.sac} to \res{RL.B2.2.dJrel.ppo} more than the greedy policy. On A2 and M2, the controls are less effective and no policy closes more than about a third of the gap between no control and full information, but the greedy DHGM policy still improves appreciably on no control at every belief, which no baseline does. Even more strikingly, on M2 the kept PPO checkpoints apply almost no control and match the no-control cost to three decimals, and SAC and LTY cost more than no control at both beliefs. Nonetheless, the DHGM greedy policy is able to close \res{M2.greedy.fracpct2.hermite2} to \res{M2.greedy.fracpct1.hermite2} of the gap on this very difficult problem.
+
+Another advantage is that DHGM needs only to be trained once per benchmark, but the baselines need to be retrained for each initial belief. Further, on an NVIDIA H100, a greedy DHGM model trains in \res{compute.range.greedy} minutes and an actor--critic model in \res{compute.range.actor} minutes, but SAC runs take \res{compute.range.sac} minutes and PPO runs \res{compute.range.ppo} minutes. DHGM is thus not only more accurate, but also more efficient, than SAC and PPO. An LTY run takes \res{compute.range.lty} minutes, much less than an RL run, but again, one is needed for every initial belief.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/rl_transfer.pdf}
+\caption{Transfer across initial beliefs: normalized cost $(J-J_{\mathrm{FI}})/(J_0-J_{\mathrm{FI}})$ of each policy (rows) at each evaluation belief (columns), with $J_0$ the no-control cost on the same stream and $J_{\mathrm{FI}}$ the full-information cost. SAC, PPO and LTY rows are the runs trained at belief (1) or (2); outlines mark the training belief. \Cref{tab:rl-transfer} lists the costs.}
+\label{fig:transfer}
+\end{figure}
+
+The benefit of training a model like DHGM on a whole family of initial beliefs is readily visible in \cref{fig:transfer}. For each benchmark, we evaluate the baselines at a few beliefs in addition to the beliefs upon which they were trained. The DHGM policies are indifferent to this due to being trained on a very wide range of beliefs. The baselines, however, often do not transfer well. In \res{RLx.away.worse} of these \res{RLx.away.n} cases, the baseline policy costs more than no control by more than two paired standard errors; two of these are the PPO policies on M2 evaluated at $N((0,1),0.0625I_2)$, which apply almost no control and whose costs agree with the no-control cost to three decimals. The worst case, with normalized cost \res{RLx.M2.4.norm.sac1}, is SAC trained on M2 at $N(0,I_2)$ and evaluated at $N((0,-1),0.0625I_2)$. That is to say, this policy performs worse than using no control by a margin about twice the difference between using no control and the theoretical optimum that could be achieved with perfect information.
+
+% ====================================================================
+% s7_discussion
+% ====================================================================
+\section{Discussion}\label{sec:discussion}
+
+To the best of our knowledge, this paper is the first to solve general partially observed stochastic control problems by learning the solution of the infinite-dimensional HJB equation \eqref{eq:hjb}. While infinite-dimensional PDEs -- and especially ones such as \eqref{eq:hjb} generally admitting no classical solutions -- have long been thought computationally intractable, we show that their numerical solutions are readily accessible with the right choice of architecture and optimizer. Further, exploiting the structure of the PDE with DHGM provides a significant advantage over both model-informed (such as SAC) and model-agnostic (such as PPO) RL methods. DHGM also outperforms the direct particle method of \citet{lauriere2026particle}, which uses the same model information as DHGM. Ultimately, the PDE optimization objective \eqref{eq:loss} is more stable (not requiring repeated sampling from the environment), easier to minimize (unlocking least-squares optimizers), and more effectively incorporates the known problem parameters.
+
+We compare eight different feature maps, comprising five linear feature maps from the space of densities and three nonlinear maps. We show empirically that simple linear feature maps (e.g.~the Hermite map) are generally sufficient. While some nonlinear maps (e.g.~the L-moment map) also work well, there does not seem to be a consistent advantage in going through the extra trouble to use them.
+
+\paragraph{Code availability.}
+The code is available at \url{https://github.com/JacksonHebner/DHGM-for-Partially-Observed-Stochastic-Control}. It contains the DHGM solver, the reference and full-information solvers, the closed-loop simulator with its particle filter and estimator, the reinforcement-learning environment and training scripts, the implementation of the LTY baseline, and the scripts that produce every table and figure from the saved results. All runs use fixed seeds. We used Python~3.12, PyTorch~2.8 in double precision, and Stable-Baselines3 and sb3-contrib (which provides recurrent PPO), both version~2.9 \citep{raffin2021sb3}.
+
+\paragraph{Acknowledgments.}
+
+ Samuel N.~Cohen, Jackson Hebner, and Justin Sirignano acknowledge the support of His Majesty's Government.  Samuel N.~Cohen also acknowledges the support of the UKRI Prosperity Partnership Scheme (FAIR) under EPSRC Grant EP/V056883/1, and EPSRC Grant EP/Y028872/1 (Mathematical Foundations of Intelligence: An Erlangen Programme for AI). Filippo de Feo acknowledges funding by the Deutsche Forschungsgemeinschaft (DFG, German Research Foundation) – CRC/TRR 388 ``Rough Analysis, Stochastic Dynamics and Related Fields'' – Project ID 516748464.
+
+\appendix
+% Make \cref print "Appendix A" / "Appendix A.2" (cleveref's own \appendix hook is lost here).
+\crefalias{section}{appendix}
+\crefalias{subsection}{appendix}
+
+% ====================================================================
+% appA_proofs
+% ====================================================================
+\section{Proofs of the structural, residual and approximation results}\label{app:proofs}
+
+This appendix proves \cref{prop:structure} and the residual bound of \cref{prop:residual}, then proves \cref{prop:approx}, which states that the homogeneous cylindrical networks~\eqref{eq:ansatz} approximate the value function uniformly on compact sets of beliefs when it is continuous in $(t,y)$.
+
+\subsection{Proof of \texorpdfstring{\cref{prop:structure}}{the structure of the value function}}\label{ssec:appA-structure}
+
+\begin{proof}
+(i) Fix $u\in\cU_t$, let $Y$ solve $\dd Y_s=\sigma_2(s,Y_s,u_s)\,\dd\Ybar_s$ with $Y_t=y$, and enlarge the canonical space by an independent Brownian motion $B$. For $x\in\R^n$ let $(X^x,\Lambda^x)$ solve, under $\Q$,
+\begin{equation}\label{eq:appA-reference}
+\dd X^x_s=(b_1-\sigma_{12}h)\,\dd s+\sigma_1\,\dd B_s+\sigma_{12}\,\dd\Ybar_s,\quad X^x_t=x,\qquad
+\dd\Lambda^x_s=\Lambda^x_s\,h^\intercal\dd\Ybar_s,\quad\Lambda^x_t=1,
+\end{equation}
+with coefficients evaluated at $(s,X^x_s,Y_s,u_s)$, and define
+\begin{equation}\label{eq:appA-kernel}
+j^u(t,x,y):=\E^{\Q}\Big[\int_t^Te^{-\lambda(s-t)}\Lambda^x_sf(s,X^x_s,Y_s,u_s)\,\dd s+e^{-\lambda(T-t)}\Lambda^x_Tg(X^x_T,Y_T)\Big].
+\end{equation}
+Since $h$ is bounded, $\Lambda^x$ is a martingale by Novikov's criterion \citep[Section~3.5.D]{karatzasshreve1991}, and under the measure with density $\Lambda^x_T$ with respect to $\Q$, Girsanov's theorem shows that $(X^x,Y)$ solves \eqref{eq:signal}--\eqref{eq:obs} from $(x,y)$, so $j^u(t,x,y)$ is the expected cost given $X_t=x$. The moment bounds for \eqref{eq:signal}--\eqref{eq:obs}, which do not depend on the control, and the growth of $f$ and $g$ give $|j^u(t,x,y)|\le C(1+|x|^r+|y|^r)$ with $C$ independent of $(t,x,y,u)$. Hence $C_V:=C\norm{\rho_\gamma^{-1}(1+|\cdot|^r+|y|^r)}_{L^2(\R^n)}$ is finite, because $\gamma>r+n/2$, and $\abs{\pi(j^u(t,\cdot,y))}\le C_V\norm{\pi}_0$ by the Cauchy--Schwarz inequality.
+
+Now let $p\in L^2_\gamma$ be a probability density, take $X_t\sim p$ independent of $(B,\Ybar)$, and write $X:=X^{X_t}$ and $\Lambda:=\Lambda^{X_t}$. We take the state of the separated problem to be the unnormalized filter of \cref{ssec:zakai}. Recall that we have uniqueness for the linear equation \eqref{eq:zakai} and that $\pi_s(\phi)=\E^{\Q}[\Lambda_s\phi(X_s)\mid\cF^{\Ybar}_s]$. Since $(Y_s,u_s)$ is $\cF^{\Ybar}_s$-measurable, the tower property and Fubini's theorem give
+\[
+\E^{\Q}\big[\pi_s\big(f(s,\cdot,Y_s,u_s)\big)\big]=\E^{\Q}\big[\Lambda_sf(s,X_s,Y_s,u_s)\big]=\int p(x)\,\E^{\Q}\big[\Lambda^x_sf(s,X^x_s,Y_s,u_s)\big]\,\dd x,
+\]
+and likewise for $g$, so $J^{\mathrm{sep}}(t,p,y;u)=p(j^u(t,\cdot,y))$ by \eqref{eq:s2-separated}. Both sides are linear in the initial belief, so the identity extends to nonnegative $\pi$ by scaling and to all $\pi\in L^2_\gamma$ through $\pi=\pi^+-\pi^-$.
+
+(ii) By (i), $V(t,\pi,y)=\inf_{u\in\cU_t}\pi(j^u(t,\cdot,y))$ is an infimum of linear functionals of norm at most $C_V$. Such an infimum is concave and positively homogeneous of degree $1$, and $\abs{V(t,\pi,y)-V(t,\pi',y)}\le\sup_u\abs{(\pi-\pi')(j^u(t,\cdot,y))}\le C_V\norm{\pi-\pi'}_0$. The identity $V(t,\pi,y)=\pi(1)V(t,\pi/\pi(1),y)$ is homogeneity.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\cref{prop:residual}}{the residual bound}}\label{ssec:appA-residual}
+
+\begin{proof}
+Fix $u\in\cU_t$. It\^o's formula for $e^{-\lambda(s-t)}W(s,\pi^u_s,Y^u_s)$ gives
+\[
+e^{-\lambda(T-t)}W(T,\pi^u_T,Y^u_T)-W(t,p,y)=\int_t^Te^{-\lambda(s-t)}\Big(\mathcal R^{u_s}[W](s,\pi^u_s,Y^u_s)-\pi^u_s\big(f(s,\cdot,Y^u_s,u_s)\big)\Big)\,\dd s+M,
+\]
+where the local martingale $M$ has mean zero by assumption. Therefore
+\begin{equation}\label{eq:residual-identity}
+\begin{aligned}
+&W(t,p,y)-J^{\mathrm{sep}}(t,p,y;u)\\
+&\quad=\E^{\Q}\Big[W(t,p,y)-e^{-\lambda(T-t)}W(T,\pi^u_T,Y^u_T)-\int_t^Te^{-\lambda(s-t)}\pi^u_s\big(f(s,\cdot,Y^u_s,u_s)\big)\,\dd s\Big]\\
+&\quad=-\E^{\Q}\Big[\int_t^Te^{-\lambda(s-t)}\,\mathcal R^{u_s}[W](s,\pi^u_s,Y^u_s)\,\dd s\Big]\\
+&\quad\le-\E^{\Q}\Big[\int_t^Te^{-\lambda(s-t)}\,\mathcal R[W](s,\pi^u_s,Y^u_s)\,\dd s\Big]\\
+&\quad\le\E^{\Q}\Big[\int_t^Te^{-\lambda(s-t)}\big|\mathcal R[W](s,\pi^u_s,Y^u_s)\big|\,\dd s\Big]=\varepsilon(u),
+\end{aligned}
+\end{equation}
+where the equalities use \eqref{eq:s2-separated}, the terminal condition, and the expansion above, and the first inequality uses $\mathcal R[W]=\inf_{u\in U}\mathcal R^u[W]$. If $u\in\cU_t$ is $\eta$-optimal, then
+\begin{equation}\label{eq:appA-upper}
+W(t,p,y)-V(t,p,y)\le W(t,p,y)-J^{\mathrm{sep}}(t,p,y;u)+\eta\le\varepsilon(u)+\eta.
+\end{equation}
+
+For the greedy control $\hat u$, we have $\mathcal R^{\hat u_s}[W]=\mathcal R[W]$ along its state path, and $V(t,p,y)\le J^{\mathrm{sep}}(t,p,y;\hat u)$ because $\hat u\in\cU_t$. The equality of the first and third lines of \eqref{eq:residual-identity} for $\hat u$ then gives
+\begin{equation}\label{eq:appA-lower}
+\begin{aligned}
+V(t,p,y)-W(t,p,y)&\le J^{\mathrm{sep}}(t,p,y;\hat u)-W(t,p,y)\\
+&=\E^{\Q}\Big[\int_t^Te^{-\lambda(s-t)}\,\mathcal R[W](s,\pi^{\hat u}_s,Y^{\hat u}_s)\,\dd s\Big]\le\varepsilon(\hat u).
+\end{aligned}
+\end{equation}
+Together, \eqref{eq:appA-upper} and \eqref{eq:appA-lower} give \eqref{eq:residual-value-bound}. Further, combining $J^{\mathrm{sep}}(t,p,y;\hat u)-W(t,p,y)\le\varepsilon(\hat u)$ from \eqref{eq:appA-lower} with \eqref{eq:appA-upper} gives \eqref{eq:residual-greedy-bound}:
+\[
+\begin{aligned}
+0\le J^{\mathrm{sep}}(t,p,y;\hat u)-V(t,p,y)&=\big(J^{\mathrm{sep}}(t,p,y;\hat u)-W(t,p,y)\big)+\big(W(t,p,y)-V(t,p,y)\big)\\
+&\le\varepsilon(\hat u)+\varepsilon(u)+\eta.
+\end{aligned}
+\]
+
+Finally, if $W$ solves the HJB equation \eqref{eq:hjb}, then $\mathcal R[W]\equiv0$, so $\varepsilon(u)=\varepsilon(\hat u)=0$. Letting $\eta\downarrow0$ in \eqref{eq:residual-value-bound} and \eqref{eq:residual-greedy-bound} gives $W(t,p,y)=V(t,p,y)=J^{\mathrm{sep}}(t,p,y;\hat u)$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\cref{prop:approx}}{the uniform approximation result}}\label{ssec:appA-approx}
+
+\begin{proof}
+Write $G(t,\pi,y):=V(t,\pi,y)-\pi(g(\cdot,y))$ and $\iota_p(\pi):=(c_1/c_0,\dots,c_p/c_0)$ for the input of $\mathcal N_\theta$. By~\eqref{eq:ansatz}, $V^\theta-V=(T-t)\,\pi(1)\,\mathcal N_\theta(\iota_p(\pi),y,t)-G$, so we must approximate $G$ by the network term $(T-t)\,\pi(1)\,\mathcal N_\theta(\iota_p(\pi),y,t)$, that is, for $t<T$, approximate the quotient $G/((T-t)\pi(1))$ by $\mathcal N_\theta$. There are two problems to address: the network sees $\pi$ only through $\iota_p(\pi)$, while the quotient depends on the whole normalized belief $\pi/\pi(1)$, and the quotient need not extend continuously to $t=T$. Step~1 handles the first by projecting $\pi$ onto the span of the dictionary, Step~2 handles the second by dividing $G$ by $T-t$ only away from $t=T$, and Step~3 applies the universal approximation theorem.
+
+By \cref{prop:structure}(ii) and the Cauchy--Schwarz inequality $\abs{\pi(g(\cdot,y))}\le\norm{\rho_\gamma^{-1}g(\cdot,y)}_{L^2(\R^n)}\norm{\pi}_0$, $G$ is positively homogeneous of degree $1$ and Lipschitz in $\pi$, with a constant that does not depend on $t$ and is bounded for $y$ in bounded sets (\cref{ssec:appA-structure}). With the assumed continuity of $V$ in $(t,y)$ and the bounds on $g$ and its first derivatives in \cref{ass:main}(c), $G$ is therefore continuous on $[0,T]\times L^2_\gamma\times\R^m$, and it is zero at $t=T$ by \eqref{eq:s2-value}. Hence $F:=G/\pi(1)$ is continuous on $\{\pi(1)>0\}$ and homogeneous of degree $0$ in $\pi$.
+
+\emph{Step 1: projection.} Let $P_p$ be the orthogonal projection of $L^2_\gamma$ onto $E_p:=\operatorname{span}\{\rho_\gamma^{-2}\psi_0,\dots,\rho_\gamma^{-2}\psi_p\}$. The isometry $\pi\mapsto\rho_\gamma\pi$ of $L^2_\gamma$ onto $L^2(\R^n)$ sends $\rho_\gamma^{-2}\psi_j$ to $\rho_\gamma^{-1}\psi_j$, so $\bigcup_pE_p$ is dense in $L^2_\gamma$ and the contractions $P_p$ converge to the identity uniformly on compact sets. Let $L$ be a Lipschitz constant of $G$ in $\pi$ valid for every $y$ occurring in $\mathcal K$, and choose $p$ with $L\sup_{\mathcal K}\norm{\pi-P_p\pi}_0\le\varepsilon/3$. Since $c_j(\pi)=(\rho_\gamma^{-2}\psi_j,\pi)_0$ and $\pi-P_p\pi$ is orthogonal to $\rho_\gamma^{-2}\psi_j\in E_p$, we have $c(P_p\pi)=c(\pi)$. Assuming without loss of generality that the $\rho_\gamma^{-2}\psi_j$ are linearly independent, $c$ is a linear bijection of $E_p$ onto $\R^{p+1}$, and its inverse $\Pi_p$ satisfies $P_p\pi=\Pi_p\,c(\pi)$ and $(\Pi_p\xi)(1)=\xi_0$. For $\pi(1)>0$, linearity of $\Pi_p$ gives $P_p\pi=\pi(1)\,\Pi_p(1,\iota_p(\pi))$, where $\Pi_p(1,\iota_p(\pi))$ has unit mass, so homogeneity of $G$ gives
+\[
+G(t,P_p\pi,y)=\pi(1)\,F\big(t,\Pi_p(1,\iota_p(\pi)),y\big).
+\]
+Thus the quotient for the projected belief, $G(t,P_p\pi,y)/((T-t)\pi(1))$, depends on $\pi$ only through $\iota_p(\pi)$.
+
+\emph{Step 2: the terminal layer.} By Step~1, it remains to approximate $F(t,\Pi_p(1,\xi),y)/(T-t)$ by $\mathcal N_\theta(\xi,y,t)$. This quotient need not extend continuously to $t=T$, since continuity of $V$ gives no rate at which $G$ vanishes, but because the factor $T-t$ damps the network term near $t=T$, where $G$ is small anyway, we divide by $T-t$ only outside a terminal layer. Since $G$ is continuous and zero at $t=T$, compactness of $\mathcal K$ gives $\delta\in(0,T]$ with $\abs{G}\le\varepsilon/3$ on $\mathcal K\cap\{T-t<\delta\}$. Let $\kappa:=(T-t)/\max\{T-t,\delta\}\in[0,1]$ and $\Phi(\xi,y,t):=F(t,\Pi_p(1,\xi),y)/\max\{T-t,\delta\}$ for $\xi\in\R^p$. Then $\Phi$ is continuous up to $t=T$, because $\Pi_p(1,\xi)$ has unit mass and $\max\{T-t,\delta\}\ge\delta$, and by Step~1, $(T-t)\,\pi(1)\,\Phi(\iota_p(\pi),y,t)=\kappa\,G(t,P_p\pi,y)$, which equals $G(t,P_p\pi,y)$ where $T-t\ge\delta$.
+
+\emph{Step 3: the network.} Let $C_{\mathcal K}:=\max_{\mathcal K}\pi(1)$. By \citet[Theorem~2]{hornik1991}, there is a network $\mathcal N_\theta$ with one hidden layer and activation $\mathfrak m$ such that $\abs{\mathcal N_\theta-\Phi}\le\varepsilon/(3TC_{\mathcal K})$ on the compact image of $\mathcal K$ under $(t,\pi,y)\mapsto(\iota_p(\pi),y,t)$. By the identity for $V^\theta-V$ above and Step~2, on $\mathcal K$, the error splits into a network, a projection and a terminal-layer error,
+\[
+V^\theta-V=(T-t)\,\pi(1)\big(\mathcal N_\theta-\Phi\big)\big(\iota_p(\pi),y,t\big)+\kappa\big(G(t,P_p\pi,y)-G(t,\pi,y)\big)+(\kappa-1)\,G(t,\pi,y),
+\]
+and each is at most $\varepsilon/3$ in absolute value: the first by the choice of $\mathcal N_\theta$, the second by the choice of $p$, and the third because it vanishes where $T-t\ge\delta$ and $\abs{G}\le\varepsilon/3$ where $T-t<\delta$.
+\end{proof}
+
+% ====================================================================
+% appB_features
+% ====================================================================
+\section{The residual with nonlinear feature maps}\label{app:features}
+
+This appendix proves the residual formula of \cref{ssec:s3-nonlinear}, with $\tilde\alpha_j$, $\tilde\beta_j$ and $\tilde\gamma_j$ as in~\eqref{eq:s3-tilde}, by viewing each feature as a function of point evaluations smoothed by the Gaussian kernel $\phi_\varepsilon$. The nonlinear maps are used only for scalar signals, so $n=m=1$; for $m>1$ the formulas apply to each observation component.
+
+On the fixed Gauss--Legendre grid of $N_z=4000$ nodes (\cref{tab:appB-params}), each nonlinear map is a smooth function of finitely many linear statistics,
+\begin{equation}\label{eq:appB-statistics}
+x=\mathcal Q\circ\zeta,\qquad \zeta(\pi):=\big(\pi(\tilde\psi_0),\dots,\pi(\tilde\psi_{\tilde p})\big).
+\end{equation}
+The test functions $\tilde\psi_i$ are the constant $\tilde\psi_0\equiv1$, so that $\zeta_0=c_0$; the Gaussians $\tilde\psi_g=\phi_\varepsilon(z_g-\cdot)$ at the grid nodes $z_1,\dots,z_{N_z}$, with the kernel $\phi_\varepsilon$ of \cref{sec:features}, so that $\zeta_g=\pi^\varepsilon(z_g)$ is the smoothed density; and, for the L-moments only, the smoothed indicators $\tilde\psi_{N_z+g}=\mathsf K_{z_g}$ of~\eqref{eq:lmoment}, so that $\zeta_{N_z+g}=c_0\bar{\mathsf F}(z_g)$. Thus $\tilde p=N_z$ for the square-root and local-entropy maps and $\tilde p=2N_z$ for the L-moments. With the Gauss--Legendre weights $\mathsf w_g$ and the normalized values $r_g:=\zeta_g/\zeta_0=\bar\pi^\varepsilon(z_g)$ and $R_g:=\zeta_{N_z+g}/\zeta_0=\bar{\mathsf F}(z_g)$, the quadrature of~\eqref{eq:sqrt}, \eqref{eq:entropy} and the substituted form of~\eqref{eq:lmoment} in \cref{ssec:nonlinear} defines $\mathcal Q=(\mathcal Q_1,\dots,\mathcal Q_p)\colon\{\zeta\in\R^{1+\tilde p}:\zeta_0>0\}\to\R^p$: for $j=1,\dots,p$,
+\begin{equation}\label{eq:appB-quadrature}
+\begin{alignedat}{2}
+&\text{L-moment:}\qquad&\mathcal Q_j(\zeta)&=\sum_{g=1}^{N_z}\mathsf w_g\,z_g\,\varpi_j(R_g)\,r_g,\\
+&\text{square-root:}\qquad&\mathcal Q_j(\zeta)&=\zeta_0^{1/2}\sum_{g=1}^{N_z}\mathsf w_g\,\psi_j(z_g)\sqrt{\mathrm{sp}_\eta(r_g)},\\
+&\text{local-entropy:}\qquad&\mathcal Q_j(\zeta)&=\sum_{g=1}^{N_z}\mathsf w_g\,\psi_j(z_g)\,\Lambda_\eta(r_g),
+\end{alignedat}
+\end{equation}
+with $\varpi_j$, the windows $\psi_j$, $\mathrm{sp}_\eta$ and $\Lambda_\eta$ as in \cref{ssec:nonlinear}. The ratios $r_g$ and $R_g$ do not change when $\zeta$ is scaled, so $\mathcal Q$ is positively homogeneous of degree $d=0$ for the L-moment and local-entropy maps and $d=\frac12$ for the square-root map, and the network input is $x/c_0^{\,d}=\mathcal Q(1,\zeta_1/\zeta_0,\dots,\zeta_{\tilde p}/\zeta_0)$. The map $\mathcal Q$ is smooth because $\varpi_j$ is a polynomial and $\mathrm{sp}_\eta>0$. By the chain rule, with $\partial_i:=\partial/\partial\zeta_i$,
+\begin{equation}\label{eq:appB-chain}
+\begin{aligned}
+Dx_j(\pi)[\chi]&=\sum_{i=0}^{\tilde p}\partial_i\mathcal Q_j\big(\zeta(\pi)\big)\,\chi(\tilde\psi_i),\\
+D^2x_j(\pi)[\chi,\chi']&=\sum_{i,i'=0}^{\tilde p}\partial^2_{ii'}\mathcal Q_j\big(\zeta(\pi)\big)\,\chi(\tilde\psi_i)\,\chi'(\tilde\psi_{i'}).
+\end{aligned}
+\end{equation}
+Each $\tilde\psi_i$ is bounded with bounded derivatives, so $\rho_\gamma^{-1}\tilde\psi_i\in H^2(\R)$ for $\gamma>\frac12$, with $\rho_\gamma$ the weight of \cref{rem:technical}, and integration by parts, as in~\eqref{eq:transfer}, gives $(\cL_u^*\pi)(\tilde\psi_i)=\pi(\cL_u\tilde\psi_i)$ and $(\cM_u^*\pi)(\tilde\psi_i)=\pi(\cM_u\tilde\psi_i)$, with the abbreviations of \cref{ssec:residual}.
+
+\begin{proposition}[Residual for nonlinear feature maps]\label{prop:ito}
+Let $x=\mathcal Q\circ\zeta$ with $\rho_\gamma^{-1}\tilde\psi_i\in H^2(\R)$ and $\mathcal Q\in C^2(\{\zeta_0>0\};\R^p)$ positively homogeneous of degree $d$, let $\mathcal N_\theta$ be $C^2$, and let $g(\cdot,y)$ be smooth with the integrals in~\eqref{eq:residual} finite. Write $x_0:=c_0$ and $\mathcal Q_0(\zeta):=\zeta_0$, so that $\partial_{x_0}=\partial_{c_0}$, and define $\tilde\alpha_j$, $\tilde\beta_j$ and $\tilde\gamma_j$ by~\eqref{eq:s3-tilde} for $j=0,\dots,p$. For $j=0$ these are $\tilde\alpha_0=\pi(\cL_u1)=0$, $\tilde\beta_0=\pi(h_u)=\beta_0(u)$ and $\tilde\gamma_0=0$; for $j\ge1$ they follow from~\eqref{eq:appB-chain}. On $\{c_0>0\}$, $V^\theta$ in~\eqref{eq:s3-ansatz-nonlinear} is positively homogeneous of degree $1$, and its residual is
+\begin{equation}\label{eq:appB-residual}
+\begin{aligned}
+\mathcal R[V^\theta](t,\pi,y)={}&-\Psi_\theta+\tau\,\partial_t\Psi_\theta-\lambda\big(\pi(g)+\tau\Psi_\theta\big)+\min_{u\in\Uset}\mathbb H_\theta(t,\pi,y;u),\\
+\mathbb H_\theta(t,\pi,y;u)={}&\pi(\cL_ug)+\tau\sum_{j=1}^p\partial_{x_j}\Psi_\theta\,\big(\tilde\alpha_j(u)+\tfrac12\tilde\gamma_j(u)\big)
++\frac\tau2\sum_{j,j'=0}^p\partial^2_{x_jx_{j'}}\Psi_\theta\,\tilde\beta_j(u)\tilde\beta_{j'}(u)\\
+&+\sigma_2(u)\Big[\pi(\cM_u\partial_yg)+\tau\sum_{j=0}^p\partial^2_{x_jy}\Psi_\theta\,\tilde\beta_j(u)\Big]
++\frac{\sigma_2(u)^2}2\Big[\pi(\partial^2_{yy}g)+\tau\,\partial^2_{yy}\Psi_\theta\Big]+\pi(f_u),
+\end{aligned}
+\end{equation}
+with $\Psi_\theta$ and its derivatives evaluated at $(c_0(\pi),x(\pi),y,t)$.
+\end{proposition}
+
+\begin{proof}
+Homogeneity follows from $x(a\pi)/c_0(a\pi)^d=x(\pi)/c_0(\pi)^d$. Write $V^\theta=\pi(g)+\tau\,\widehat\Psi_\theta(\zeta(\pi),y,t)$ with the $C^2$ function $\widehat\Psi_\theta(\zeta,y,t):=\Psi_\theta(\zeta_0,\mathcal Q(\zeta),y,t)$. Since the derivation of~\eqref{eq:residual} needs only that $\Psi_\theta$ be $C^2$, \eqref{eq:residual} holds with the dictionary $\tilde\psi_0,\dots,\tilde\psi_{\tilde p}$ in place of $\psi_0,\dots,\psi_p$ and $\widehat\Psi_\theta$ in place of $\Psi_\theta$. The chain rule gives, with the derivatives of $\Psi_\theta$ evaluated at $(\zeta_0,\mathcal Q(\zeta),y,t)$,
+\[
+\begin{aligned}
+\partial_i\widehat\Psi_\theta(\zeta,y,t)&=\sum_{j=0}^p\partial_{x_j}\Psi_\theta\,\partial_i\mathcal Q_j(\zeta),\\
+\partial^2_{ii'}\widehat\Psi_\theta(\zeta,y,t)&=\sum_{j,j'=0}^p\partial^2_{x_jx_{j'}}\Psi_\theta\,\partial_i\mathcal Q_j(\zeta)\,\partial_{i'}\mathcal Q_{j'}(\zeta)+\sum_{j=1}^p\partial_{x_j}\Psi_\theta\,\partial^2_{ii'}\mathcal Q_j(\zeta).
+\end{aligned}
+\]
+By~\eqref{eq:appB-chain} and the integration-by-parts identities above,
+\begin{equation}\label{eq:appB-tilde-chain}
+\begin{aligned}
+\tilde\alpha_j(u)&=\sum_{i=0}^{\tilde p}\partial_i\mathcal Q_j\big(\zeta(\pi)\big)\,\pi(\cL_u\tilde\psi_i),\qquad
+\tilde\beta_j(u)=\sum_{i=0}^{\tilde p}\partial_i\mathcal Q_j\big(\zeta(\pi)\big)\,\pi(\cM_u\tilde\psi_i),\\
+\tilde\gamma_j(u)&=\sum_{i,i'=0}^{\tilde p}\partial^2_{ii'}\mathcal Q_j\big(\zeta(\pi)\big)\,\pi(\cM_u\tilde\psi_i)\,\pi(\cM_u\tilde\psi_{i'}),
+\end{aligned}
+\end{equation}
+so substituting the chain rule at $\zeta=\zeta(\pi)$ into~\eqref{eq:residual} and collecting the sums over $i$ gives~\eqref{eq:appB-residual}. The last sum in $\partial^2_{ii'}\widehat\Psi_\theta$ is the only new term, and it forms the It\^o correction~\eqref{eq:residual-nonlinear}.
+\end{proof}
+
+The It\^o correction is named after It\^o's formula: along a solution $(\pi_s,Y_s)$ of \eqref{eq:Y}--\eqref{eq:zakai} under a control $u$, $\dd x_j(\pi_s)=(\tilde\alpha_j+\tfrac12\tilde\gamma_j)\,\dd s+\tilde\beta_j\,\dd\Ybar_s$, so $\tfrac12\tilde\gamma_j$ is the drift that a nonlinear feature has and a linear one lacks. On nonnegative beliefs whose mass is bounded away from zero, the ratios $\zeta_i/\zeta_0$ stay in a compact set, so $Dx_j$ and $D^2x_j$ are bounded, just as the inputs $c_j/c_0$ of linear features stay bounded in the remark after \cref{prop:residual}.
+
+% ====================================================================
+% appC_benchmarks
+% ====================================================================
+\section{Benchmark specifications}\label{app:benchmarks}
+
+The controlled problems are displayed in \cref{ssec:suite}; setting $u=0$ gives G1 (from G2 or G3), A1, B1 and M1, for which $f=g$. A problem with $q$ controls has action set $U=[-1,1]^q$, except that the observation-noise control $u_\nu$ of A2 and M2 takes values in $[0,1]$. \Cref{tab:appC-parameters} collects the constants and the initial beliefs of the closed-loop experiments.
+
+\begin{table}[ht]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+ & G1, G2, G3 & A1, A2 & B1, B2 & M1, M2\\
+\midrule
+signal dimension $n$ & $1$ & $1$ & $1$ & $2$\\
+horizon $T$ & $1$ & $5$ & $3$ & $3$\\
+$\sigma_1,\ \sigma_{12},\ \sigma_2$ & $1,\ \tfrac12,\ 1$ & $1,\ \tfrac12,\ 1$ & $1,\ \tfrac12,\ 1$ & $1,\ 1,\ 1$\\
+$h_1,\ h_2$ & $\tfrac12,\ -1$ & $\tfrac12,\ -1$ & $\tfrac12,\ -1$ & $1,\ -1$\\
+drift constants & $\vartheta=-1$, $\kappa=\tfrac12$ & --- & --- & ---\\
+cost constants & $C=\begin{psmallmatrix}1&1/4\\1/4&1/2\end{psmallmatrix}$ & $w=0.35$ & --- & ---\\
+number of controls $q$ & $0,\ 5,\ 3$ & $0,\ 3$ & $0,\ 3$ & $0,\ 4$\\
+\addlinespace
+initial belief 1 & $N(0,0.5)$ & $N(0,0.25)$ & $N(0,0.5)$ & $N(0,I_2)$\\
+initial belief 2 & $N(1.5,0.25)$ & $\tfrac12N(\pm1,0.0625)$ & $N(1.5,0.25)$ & $\tfrac12N((0,\pm1),0.0625\,I_2)$\\
+\bottomrule
+\end{tabular}
+\caption{Constants of the four families and the initial beliefs of the closed-loop experiments.}
+\label{tab:appC-parameters}
+\end{table}
+
+% ====================================================================
+% appD_implementation
+% ====================================================================
+\section{Implementation details}\label{app:implementation}
+
+This appendix records the settings behind every trained network and the minimization of the learned Hamiltonian. \Cref{tab:appD-settings} lists those shared by all networks and \cref{tab:appB-params} the parameters and quadrature rules of each feature map. All computations, including evaluation and closed-loop simulation, are carried out in double precision.
+
+\subsection{Quadrature}\label{ssec:appD-quadrature}
+
+Every collocation belief is a Gaussian mixture, so each pairing is a sum over components of Gaussian integrals. The Hermite features and the nonlinear maps evaluate the density on a fixed Gauss--Legendre grid; the Gaussian RBF, Fourier and smoothed-CDF dictionaries use Gauss--Hermite rules per component.
+
+For affine coefficients and quadratic costs, as on the G benchmarks, the pairings~\eqref{eq:pairings} reduce to five integrals per dictionary function. With $b_1=b^{(1)}x+b^{(0)}$ and $h=h^{(1)}x+h^{(0)}$, and with $a$ and $\sigma_{12}$ constant in $x$,
+\[
+\alpha_j(u)=b^{(1)}\pi(x\psi_j')+b^{(0)}\pi(\psi_j')+\tfrac12a\,\pi(\psi_j''),\qquad
+\beta_j(u)=h^{(1)}\pi(x\psi_j)+h^{(0)}\pi(\psi_j)+\sigma_{12}\,\pi(\psi_j'),
+\]
+where the scalars $b^{(i)},h^{(i)},a,\sigma_{12}$ carry all of the dependence on $(t,y,u)$. The five integrals are therefore computed once per belief, and the pairings involving $f$ and $g$ need only the moments $\pi(1)$, $\pi(x)$ and $\pi(x^2)$.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Feature map & Parameters & Quadrature\\
+\midrule
+Hermite & $p=40$, $\delta=1$ & GL, $3000$ nodes on $[-20,20]$\\
+Gaussian RBF & $40$ centers on $[-10,10]$, $s=0.5$ & GH, $2400$ nodes\\
+Fourier & $20$ frequencies $j\pi/10$, $j=1,\dots,20$ ($p=40$) & GH, $2400$ nodes\\
+Smoothed CDF & $40$ thresholds on $[-10,10]$, $s=0.5$ & GH, $2400$ nodes\\
+Standardized moments & $p=20$ & exact Gaussian moments\\
+L-moment & $p=40$, $\varepsilon=0.2$ & GL, $4000$ nodes on $[-20,20]$\\
+Square-root & $40$ centers on $[-10,10]$, $s=0.75$, $\varepsilon=0.05$, $\eta=10^{-12}$ & GL, $4000$ nodes on $[-20,20]$\\
+Local-entropy & as square-root & as square-root\\
+\midrule
+Tensor Hermite & total degree $\le19$ ($p=210$), $\delta=1$ & GL, $1000^2$ nodes on $[-20,20]^2$\\
+Tensor RBF & $14\times14$ centers on $[-5,5]^2$, $s=1$ & GH, $800$ nodes per axis\\
+Tensor CDF & $14\times14$ thresholds on $[-5,5]^2$, $s=1$ & GH, $800$ nodes per axis\\
+\bottomrule
+\end{tabular}
+\caption{Parameters of the feature maps, shared by all benchmarks of the same dimension. Centers, thresholds and frequencies are equispaced. The standardized moments use $p=20$ features (\cref{sec:features}). GL: Gauss--Legendre rule on a fixed grid; GH: Gauss--Hermite rule on each mixture component.}
+\label{tab:appB-params}
+\end{table}
+
+\subsection{Minimizing the learned Hamiltonian}\label{ssec:appD-greedy}
+
+The greedy policy (\cref{ssec:s3-greedy}) and the targets of the actor step (\cref{ssec:actor}) need the global minimum of $\mathbb H_\theta(t,\pi,y;\cdot)$ over the box $\Uset$ at every point. Each of the three groups of controls in \cref{tab:benchmarks} reduces to a small explicit computation from coefficients formed once per point. The reference solver of G2 and G3 (\cref{ssec:appE-solvers}) uses the same case analysis, with finite differences in place of network derivatives.
+
+Write $u=(u_{\mathrm S},u_{\mathrm I},u_\nu)$ for the steering, information and observation-noise controls, with index sets $\mathrm S$ and $\mathrm I$, let $s=\sigma_2(u_\nu)$, and write the cost as $\sum_k\mathsf p_ku_k^2$. The Hamiltonian then splits as
+\begin{equation}\label{eq:H-split}
+\begin{aligned}
+\mathbb H_\theta(t,\pi,y;u)={}&\underbrace{D_\pi V^\theta[\cL_0^*\pi]+\pi(f_0)}_{\mathbb H^0:\ \text{no control}}
++\underbrace{\sum_{k\in\mathrm S}\big(\mathsf p_k\,\pi(1)\,u_k^2+\ell_k\,u_k\big)}_{\mathbb H^{\mathrm S}(u_{\mathrm S}):\ \text{steering}}\\
+&+\underbrace{D_\pi V^\theta[\cL_{\mathrm I}^*\pi]+\tfrac12D^2_{\pi\pi}V^\theta[\zeta,\zeta]+s\,D^2_{\pi y}V^\theta[\zeta]+\sum_{k\in\mathrm I}\mathsf p_k\,\pi(1)\,u_k^2}_{\mathbb H^{\mathrm I}(u_{\mathrm I};\,s):\ \text{information}}\\
+&+\underbrace{\tfrac12s^2\,\partial^2_{yy}V^\theta+\mathsf p_\nu\,\pi(1)\,u_\nu^2}_{\mathbb H^{\nu}(u_\nu):\ \text{observation noise}},
+\end{aligned}
+\end{equation}
+where
+\begin{align*}
+    f_0&:=f|_{u=0}, & \cL_0&:=b_1|_{u_{\mathrm S}=0}\cdot\nabla+\tfrac12\Tr(\sigma_1\sigma_1^\intercal\nabla^2),\\
+    \delta b_2&:=b_2-b_2|_{u_{\mathrm S}=0}, & \cL_{\mathrm I}&:=\tfrac12\Tr(\sigma_{12}\sigma_{12}^\intercal\nabla^2),\\
+    \zeta&:=\cM_u^*\pi-s^{-1}\delta b_2\,\pi, & \ell_k&:=D_\pi V^\theta[(\partial_{u_k}\cL_u)^*\pi]+(\partial_{u_k}\delta b_2)\,\partial_yV^\theta.
+\end{align*}
+For nonlinear features, $D^2_{\pi\pi}V^\theta$ includes the It\^o correction~\eqref{eq:residual-nonlinear}. Since $\zeta$ depends on $u$ only through $(u_{\mathrm I},s)$ and $\Uset$ is a product of intervals,
+\[
+\min_{u\in\Uset}\mathbb H_\theta=\mathbb H^0+\min_{u_{\mathrm S}}\mathbb H^{\mathrm S}(u_{\mathrm S})+\min_{u_\nu}\Big[\mathbb H^{\nu}(u_\nu)+\min_{u_{\mathrm I}}\mathbb H^{\mathrm I}\big(u_{\mathrm I};s(u_\nu)\big)\Big],
+\]
+and the paragraphs below treat the three minimizations in turn.
+
+\paragraph{Steering controls.} These change $\cM_u^*\pi$ at most by a multiple of $\pi$, which homogeneity of $V^\theta$ reduces to the term $\delta b_2\,\partial_yV^\theta$ in $\ell_k$. Each term of $\mathbb H^{\mathrm S}$ is therefore a convex quadratic, minimized at $-\ell_k/(2\mathsf p_k\pi(1))$ clipped to the interval.
+
+\paragraph{Information controls.} These change $\cM_u^*\pi$ by more than a multiple of $\pi$. Since $\zeta$ and $\sigma_{12}$ are affine in $u_{\mathrm I}$, $\mathbb H^{\mathrm I}$ is a quadratic in $u_{\mathrm I}$, possibly indefinite through $D^2_{\pi\pi}V^\theta$. Its minimum over the box is a stationary point on the relative interior of some face, so we solve one linear system per face and keep the best candidate: three faces for one control (G3, B2, and A2 and M2 at fixed $u_\nu$), nine for the two controls of G2.
+
+\paragraph{Observation-noise controls.} In A2 and M2, $\zeta$ contains $s^{-1}b_2\pi$, so at fixed $u_{\mathrm I}$ the Hamiltonian is a Laurent polynomial in $s$ of degrees $-2$ to $2$ rather than a quadratic. After the inner minimization over $u_\sigma$, the resulting function of $u_\nu$ need not be unimodal, so we evaluate it on a grid and refine by golden-section search over the two grid cells adjacent to the best grid point (\cref{tab:appD-settings}).
+
+\subsection{Networks and optimization}\label{ssec:appD-training}
+
+Both networks use the activations $z\mapsto\sin(\omega(Wz+b))$ with one trainable frequency $\omega$ per layer, initialized at $1$ and learned on a logarithmic scale, the weight initialization of \citet{sitzmann2020siren}, and a linear output layer. The networks read their inputs $(\iota(\pi),y,t)$ without restandardization, except for the standardized moments, whose high-order coordinates have standard deviations of up to about $10^4$, and the L-moments. DSGNAR sketches the residual Jacobian with a CountSketch over collocation points and a subsampled randomized cosine transform over parameters; one singular value decomposition of the sketch gives the Levenberg--Marquardt step for every damping parameter, and the step is chosen by probing trust-region radii for a target ratio of actual to predicted decrease \citep{webb2026dsgnar}.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+Setting & Value\\
+\midrule
+\textit{Collocation measure} (\cref{ssec:training}) & \\
+\quad \# of components; standard deviations & uniform on $\{1,\dots,10\}$; $[0.2,2]$, diag.\ covariance for $n=2$\\
+\quad component means & uniform on $[-4,4]$ (B), $[-3,3]$ (A, M), $[-2,2]$ (G)\\
+\quad weights; total mass & uniform on $[0.3,1]$, rescaled; $1$\\
+\quad observation; time & $y\sim N(0,2.5^2)$; $t$ uniform on $[0,T]$\\
+\quad collocation points; input-scale and held-out samples & $75{,}000$ per solve; $16{,}384$ each\\
+\quad evaluation measure (held-out beliefs) & as above, with means on $[-2,2]$ for every benchmark\\
+\textit{Networks and DSGNAR} & \\
+\quad value network and actor & SIREN, 3 hidden layers of width 128\\
+\quad residual and parameter sketch sizes & $7{,}000$ each ($3{,}500$ in actor--critic rounds 1--6)\\
+\quad target decrease ratio & $0.075$, then $0.5$ once the damping grows\\
+\quad stopping threshold $\Delta_{\min}$; step cap; stall stop & $10^{-7}$; $1{,}000$; relative decrease $<10^{-3}$ in $100$ steps\\
+\textit{Control} & \\
+\quad actor--critic rounds & $8$ and a final critic solve\\
+\quad search over $u_\nu$ (A2, M2) & $33$-point grid on $[0,1]$, then $24$ golden-section steps\\
+\bottomrule
+\end{tabularx}
+\caption{Settings shared by all trained networks. Feature-map parameters and quadrature rules are in \cref{tab:appB-params}, and the deployment settings in \cref{ssec:deployment}.}
+\label{tab:appD-settings}
+\end{table}
+
+\subsection{Regression fits}\label{ssec:appD-regression}
+
+The regression error of \cref{ssec:metrics} fits the full ansatz~\eqref{eq:ansatz}, with the feature map, architecture and input scaling of the residual-trained network, to reference values by one DSGNAR solve on $\sum_i\big(V^\theta(t_i,\pi_i,y_i)-V^{\mathrm{ref}}(t_i,\pi_i,y_i)\big)^2$ over $75{,}000$ collocation points; for G2 and G3 the points are single Gaussians, where the reference is defined (\cref{ssec:references}). Each regression error is the smaller of two fits, one from random initialization and one started from the residual-trained network with the same feature map.
+
+% ====================================================================
+% appE_references
+% ====================================================================
+\section{Reference solutions}\label{app:references}
+
+This appendix gives the closed form for G1, proves \cref{lem:reduction}, and describes the finite-difference solvers behind the references of \cref{ssec:references} and their validation.
+
+\subsection{The linear--Gaussian closed form}\label{ssec:appE-lyapunov}
+
+Substituting the quadratic kernel $j^0(t,x,y)=\xi^\intercal P(T-t)\xi+r(T-t)$ into the backward Kolmogorov equation $-\partial_t j^0+\lambda j^0=\mathcal G j^0+f$, $j^0(T,\cdot)=g$, of G1, where $\mathcal G$ is the generator of $(X,Y)$, gives the Lyapunov equations
+\begin{equation}\label{eq:lyapunov}
+P'=F^\intercal P+PF+C-\lambda P,\quad P(0)=C,\qquad r'=\Tr(SP)-\lambda r,\quad r(0)=0,
+\end{equation}
+where $F=\bigl(\begin{smallmatrix}\vartheta&\kappa\\ h_1&h_2\end{smallmatrix}\bigr)$ is the drift matrix of $(X,Y)$ and $S=\bigl(\begin{smallmatrix}\sigma_1^2+\sigma_{12}^2&\sigma_{12}\sigma_2\\ \sigma_{12}\sigma_2&\sigma_2^2\end{smallmatrix}\bigr)$ its noise covariance. We integrate this linear system for the three entries of $P$ and for $r$ with an adaptive Runge--Kutta method at relative tolerance $10^{-12}$.
+
+\subsection{Proof of \texorpdfstring{\cref{lem:reduction}}{the conditionally Gaussian reduction}}\label{ssec:appE-proof}
+
+\begin{proof}
+To treat both problems at once, write the controlled coefficients of \eqref{eq:benchG} as $b_1=\vartheta(u)x+\kappa(u)y+\zeta_1(u)$, $b_2=h_1(u)x+h_2(u)y+\zeta_2(u)$ and $\sigma_{12}(u)$. For G2, $\vartheta(u)=\vartheta+u_{\mathrm{rev}}$, $\kappa(u)=\kappa+u_\kappa$, $h_i(u)=h_i+u_{h_i}$, $\sigma_{12}(u)=\sigma_{12}+u_\sigma$ and $\zeta_1=\zeta_2=0$; for G3 only $\zeta_1(u)=u_1$, $\zeta_2(u)=u_2$ and $\sigma_{12}(u)=\sigma_{12}+u_3$ depend on the control. Let $a(u)=\sigma_1^2+\sigma_{12}(u)^2$ be the diffusion coefficient of the signal and $\Gamma(v,u)=h_1(u)v/\sigma_2+\sigma_{12}(u)$ the gain of \cref{lem:reduction}. Under the reference measure $\Q$, $\Ybar$ is a Brownian motion and $\dd Y_t=\sigma_2\,\dd\Ybar_t$. The Zakai operators of G2 and G3 are
+\[
+\cL^*_{y,u}\pi=-\partial_x\bigl((\vartheta(u)x+\kappa(u)y+\zeta_1(u))\pi\bigr)+\tfrac12a(u)\,\partial_{xx}\pi,\qquad
+\cM^*_{y,u}\pi=h\,\pi-\sigma_{12}(u)\,\partial_x\pi,
+\]
+with $h(x,y,u)=\bigl(h_1(u)x+h_2(u)y+\zeta_2(u)\bigr)/\sigma_2$. The proof has three steps: a Gaussian ansatz solves the Zakai equation; along it, the cost is that of a finite-dimensional problem after a change of measure whose density is the mass; and the generator of that problem gives its HJB equation.
+
+\emph{Step 1: invariance.} Fix an admissible control $u$ and let $(c_t,m_t,v_t)$ solve
+\begin{equation}\label{eq:appE-params}
+\begin{aligned}
+\dd c_t&=c_t\,\hat h_t\,\dd\Ybar_t,\qquad \hat h_t:=\frac{h_1(u_t)m_t+h_2(u_t)Y_t+\zeta_2(u_t)}{\sigma_2},\\
+\dd m_t&=\bigl(\vartheta(u_t)m_t+\kappa(u_t)Y_t+\zeta_1(u_t)-\Gamma_t\hat h_t\bigr)\dd t+\Gamma_t\,\dd\Ybar_t,\\
+\dd v_t&=\bigl(2\vartheta(u_t)v_t+a(u_t)-\Gamma_t^2\bigr)\dd t,
+\end{aligned}
+\end{equation}
+with $\Gamma_t:=\Gamma(v_t,u_t)$ and initial values $(c,m,v)$ at time $t_0$. The right-hand side of the Riccati equation for $v$ equals $\sigma_1^2>0$ at $v=0$ and is bounded above by an affine function of $v$ uniformly in $u\in U$, so $v_t$ stays in a compact subset of $(0,\infty)$. Set $\tilde\pi_t(x):=c_t\,\varphi(x;m_t,v_t)$. Since $\partial_m\tilde\pi=-\partial_x\tilde\pi$ and $2\partial_v\tilde\pi=\partial_{xx}\tilde\pi$, It\^o's formula, in which the brackets $\dd\langle c,m\rangle_t=c_t\hat h_t\Gamma_t\,\dd t$ and $\dd\langle m\rangle_t=\Gamma_t^2\,\dd t$ cancel the terms $-\Gamma\hat h$ and $-\Gamma^2$ of \eqref{eq:appE-params}, gives $\dd\tilde\pi_t=\cL^*\tilde\pi_t\,\dd t+\cM^*\tilde\pi_t\,\dd\Ybar_t$, so $\tilde\pi$ is the solution of \eqref{eq:zakai} started from $c\,\varphi(\cdot\,;m,v)$. This is the Kalman--Bucy computation for conditionally Gaussian filters \citep[Chapter~12]{liptsershiryaev2001}, with the correlation entering through the gain $\Gamma$, and it proves (i).
+
+\emph{Step 2: reduction of the cost.} Along $\tilde\pi$ the cost pairings are $\tilde\pi_s(f(\cdot,Y_s,u_s))=c_s\bar f(m_s,v_s,Y_s,u_s)$ and $\tilde\pi_T(g(\cdot,Y_T))=c_T\bar g(m_T,v_T,Y_T)$, with $\bar g(m,v,y)=C_{11}(m^2+v)+2C_{12}my+C_{22}y^2$ and $\bar f=\bar g+|u|^2$. Under $\Q$, $(m,Y)$ solves a linear equation with bounded coefficients, so $\sup_s\abs{\hat h_s}$ has Gaussian tails and the mass $c_s$ is a positive $\Q$-martingale by Novikov's criterion on short time intervals \citep[Section~3.5.D]{karatzasshreve1991}. Define $\tilde\P$ by $\dd\tilde\P/\dd\Q=c_T/c$ on the observation $\sigma$-field. Since $\E^\Q[c_s\,\xi]=c\,\E^{\tilde\P}[\xi]$ for nonnegative $\cF^{\Ybar}_s$-measurable $\xi$, the separated cost of $u$ from $(t_0,c\,\varphi(\cdot\,;m,v),y)$ is
+\[
+c\;\E^{\tilde\P}\Bigl[\int_{t_0}^Te^{-\lambda(s-t_0)}\bar f(m_s,v_s,Y_s,u_s)\,\dd s+e^{-\lambda(T-t_0)}\bar g(m_T,v_T,Y_T)\Bigr].
+\]
+By Girsanov's theorem $I_t:=\Ybar_t-\int_{t_0}^t\hat h_s\,\dd s$ is a $\tilde\P$-Brownian motion, and \eqref{eq:appE-params} becomes the Kalman--Bucy mean and variance together with the observation written with its innovation,
+\begin{equation}\label{eq:appE-reduced-sde}
+\begin{aligned}
+\dd m_t&=\bigl(\vartheta(u_t)m_t+\kappa(u_t)Y_t+\zeta_1(u_t)\bigr)\dd t+\Gamma_t\,\dd I_t,\\
+\dd v_t&=\bigl(2\vartheta(u_t)v_t+a(u_t)-\Gamma_t^2\bigr)\dd t,\\
+\dd Y_t&=\bigl(h_1(u_t)m_t+h_2(u_t)Y_t+\zeta_2(u_t)\bigr)\dd t+\sigma_2\,\dd I_t.
+\end{aligned}
+\end{equation}
+Taking the infimum over the controls gives $V(t_0,c\,\varphi(\cdot\,;m,v),y)=c\,\mathsf V(t_0,m,v,y)$, where $\mathsf V$ is the value function of the problem with state equation \eqref{eq:appE-reduced-sde}, running cost $\bar f$, terminal cost $\bar g$ and discount $\lambda$, over controls progressive with respect to the observation filtration.
+
+\emph{Step 3: the reduced equation.} With $\Gamma=\Gamma(v,u)$, the dynamic programming equation of the discounted problem with state equation \eqref{eq:appE-reduced-sde} is
+\begin{equation}\label{eq:s5-reduced-hjb}
+\begin{aligned}
+-\partial_t\mathsf V+\lambda\mathsf V={}&\tfrac12\sigma_2^2\,\partial_{yy}\mathsf V
++\inf_{u\in U}\Bigl\{\bigl(\vartheta(u)m+\kappa(u)y+\zeta_1(u)\bigr)\partial_m\mathsf V
++\bigl(h_1(u)m+h_2(u)y+\zeta_2(u)\bigr)\partial_y\mathsf V\\
+&+\bigl(2\vartheta(u)v+a(u)-\Gamma^2\bigr)\partial_v\mathsf V
++\tfrac12\Gamma^2\,\partial_{mm}\mathsf V+\sigma_2\Gamma\,\partial_{my}\mathsf V+\bar f(m,v,y,u)\Bigr\},
+\end{aligned}
+\end{equation}
+with terminal value $\mathsf V(T,\cdot)=\bar g$. The reduced system is degenerate, with one noise direction that the control can rotate, so this equation is formal and $\mathsf V$ need not be a classical solution. This proves (ii).
+\end{proof}
+
+\subsection{Finite-difference solvers}\label{ssec:appE-solvers}
+
+All reference equations are solved backward in time by centered second-order differences, with one quadratic-extrapolation ghost layer at each boundary and explicit Heun time stepping under a CFL bound computed from the worst-case coefficients over the control box (CFL number $0.3$ for the reduced and kernel equations).
+
+\emph{Reduced equation for G2 and G3.} The grid has $225\times150\times345$ nodes on $(m,v,y)\in[-7,7]\times[0.04,6]\times[-12,12]$. The solver computes $\mathsf w:=\mathsf V-\mathsf V_A$, which vanishes at $t=T$, forming the Hamiltonian from finite differences of $\mathsf w$ and the closed-form derivatives of $\mathsf V_A$. The first-order term in $v$ is upwinded, to second order in the interior and to first order at the edge rows. In G2 the gain $\Gamma$ can vanish, and the flow in $v$ can then leave the domain at $v=6$; the stencil there uses interior data only, and the evaluation band $v\le4$ keeps a margin to that boundary. At each node the control minimizes the Hamiltonian, formed with the centered $v$-derivative, exactly over the box, as for the greedy policy (\cref{ssec:appD-greedy}): the G2 pair $(u_{h_1},u_\sigma)$, which enters through $\Gamma^2$ and $\sigma_{12}(u)^2$, gives a possibly indefinite two-dimensional quadratic, and every other control a scalar quadratic whose curvature may be negative for $u_3$. About 200 time slices of $\mathsf w$ are stored on $m\in[-4,4]$ and $y\in[-11.02,11.02]$, a box that contains all 16{,}384 single-Gaussian evaluation beliefs, and are interpolated trilinearly in space and by three-point Lagrange interpolation in time; $u^{\mathrm{ref}}$ is computed with centered differences of the stored slices.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/g2_reference_slice.pdf}
+\caption{The G2 reference on unit-mass Gaussian beliefs $N(m,v)$ at $t=0$ and $y=0$. (a)~Reference value $V^{\mathrm{ref}}$. (b)~Relative improvement from control, $(\mathsf V_A-V^{\mathrm{ref}})/\mathsf V_A$, with $\mathsf V_A$ the value without control. (c)~Reference control of the observation gain, $u^{\mathrm{ref}}_{h_1}$, close to a function of the second moment $m^2+v$; the gain $h_1+u_{h_1}$ vanishes on the contour $-\tfrac12$ and is negative beyond it, and outside the dashed curve the control is at the bound $-1$. (d)~Pointwise relative error of the Hermite greedy critic; the hatched bands lie outside the range of means sampled in training, $[-2,2]$, which is also that of the evaluation measure.}
+\label{fig:g2-slice}
+\end{figure}
+
+\emph{Kernel equations for A1, B1 and M1.} The kernel solves $-\partial_t j^0+\lambda j^0=\mathcal G j^0+f$ with $j^0(T,\cdot)=g$. The grid has $641\times345$ nodes on $[-16,16]\times[-12,12]$ for A1 and B1, whose kernels vary further from the origin, and $241\times241\times173$ nodes on $[-12,12]^3$ for M1. The stored kernel is the Richardson extrapolation $(4j^0_{h/2}-j^0_h)/3$ of the solutions $j^0_h$ on this grid and $j^0_{h/2}$ on the grid with half the spacing, which removes the leading second-order error; on beliefs with component means in $[-4,4]$, which contain the collocation measures and the held-out beliefs of \cref{ssec:metrics}, the estimated relative error of the extrapolated values is below $10^{-7}$ on average and below $10^{-5}$ everywhere. Widening the domains by half changes the values by less than $10^{-9}$ relative over the horizons $T=5$ for A1 and $T=3$ for B1 and M1. The kernel is stored at 281 time slices for A1, 201 for B1 and 91 for M1, with a finer spacing over the last half time unit before $T$, where it varies fastest. For M1 the covariance of $(X_1,X_2,Y)$ is $\operatorname{diag}(1,2,1)$ plus a unit covariance between $X_2$ and $Y$, which is positive definite. The kernel is paired with a Gaussian mixture belief component by component, by quadrature against a local polynomial interpolant.
+
+\emph{Full-information equations.} For each controlled problem, $V^{\mathrm{FI}}$ solves the HJB equation of the controlled diffusion $(X,Y)$ with the same costs and action set. In G2 the five controls decouple pointwise, since their coupling came through the Kalman gain. The grids have $353^2$ nodes on $[-7,7]^2$ for G2 and G3, $281^2$ on $[-7,7]^2$ for B2, $801$ on $[-6,6]$ for A2 and $241^2$ on $[-6,6]^2$ for M2; they keep the mesh P\'eclet number below $2$ for all controls, so no upwinding is needed. The optimal feedback is stored at 201 time slices and applied, with bilinear interpolation in space and linear interpolation in time, to the true state in the episodes of the evaluation stream of each initial belief (\cref{ssec:appF-simulation}), and their mean cost is $J_{\mathrm{FI}}$.
+
+% ====================================================================
+% appF_estimator
+% ====================================================================
+\section{Closed-loop estimation}\label{app:estimator}
+
+This appendix specifies how the closed-loop costs of \cref{sec:results} are estimated and checks the simulator.
+
+\subsection{Common random numbers}\label{ssec:appF-simulation}
+
+Episodes are simulated as in \cref{ssec:deployment}, with the running cost discounted at the left end of each Euler step. For a given benchmark and initial belief, every policy is run on the same random numbers: the same initial states $X_0$, the same increments of $B$ and $W$, and the same filter randomness (initial particles, particle noise and resampling uniforms). The costs $J_i$ and $J'_i$ of two policies in episode $i$ are therefore paired, and when the policies behave similarly the variance of $J_i-J'_i$ is much smaller than that of the difference of two independent costs.
+
+\subsection{Estimates and standard errors}\label{ssec:appF-estimator}
+
+Let $J_1,\dots,J_n$ be the episode costs of a policy, with $n=\res{n.paired}$. Its estimated cost is the mean $\widehat J=\frac1n\sum_iJ_i$, with standard error $s_J/\sqrt n$, where $s_J$ is the sample standard deviation of the $J_i$. The difference between two policies evaluated on the same random numbers, such as the improvement $\widehat J_0-\widehat J$ over no control or the excess $\widehat J-J_{\mathrm{FI}}$ over full information, is the mean of the paired differences $J^0_i-J_i$ or $J_i-J^{\mathrm{FI}}_i$, and its standard error is that of the mean of these differences. The fraction $(\widehat J_0-\widehat J)/(\widehat J_0-J_{\mathrm{FI}})$ of the gap closed is a ratio of two paired means, and its standard error comes from the delta method with the sample covariance of the two differences. For G2 and G3 the gap to the reference is $(\widehat J-V^{\mathrm{ref}})/\abs{V^{\mathrm{ref}}}$, with $V^{\mathrm{ref}}$ evaluated at the initial belief, and its standard error is $s_J/(\sqrt n\abs{V^{\mathrm{ref}}})$.
+
+\subsection{Calibration of the particle filter}\label{ssec:appF-tracking}
+
+For an exact filter the posterior mean $\bar x_T$ satisfies $\E\abs{\bar x_T-X_T}^2=\E\bigl[\Tr\operatorname{Cov}(\bar\pi_T)\bigr]$. We therefore monitor the terminal tracking ratio $\E\abs{\hat x_T-X_T}^2/\E\bigl[\Tr\operatorname{Cov}(\hat\pi_T)\bigr]$, where $\hat\pi_T$ is the normalized particle measure, $\hat x_T$ its mean, and the expectations are episode averages; a ratio above one indicates an overconfident filter. Over all deployed DHGM policies the ratio lies in \res{track.G2} on G2, \res{track.G3} on G3, \res{track.A2} on A2, \res{track.B2} on B2 and \res{track.M2} on M2, and in \res{track.ref} for the reference feedback on G2 and G3.
+% ====================================================================
+% appG_tables
+% ====================================================================
+\section{Full result tables}\label{app:tables}
+
+This appendix lists the numbers behind the accuracy and closed-loop figures of \cref{sec:results}; the costs behind \cref{fig:transfer} are in \cref{tab:rl-transfer}. Value errors are relative to the mean absolute reference value on the held-out beliefs (\cref{ssec:metrics}). \Cref{tab:acc-uncontrolled} covers the uncontrolled problems, including the Hermite map with fewer features. \Cref{tab:appG-g2,tab:appG-g3} give the value and control errors on G2 and G3. \Cref{tab:nonlinear-cl} lists the improvements over no control behind \cref{fig:gap-closed}.
+
+\begin{table}[tbp]
+\centering
+\input{tables/acc_uncontrolled.tex}%
+\caption{Accuracy on the uncontrolled problems. Top: held-out RMS residual and mean and 95th-percentile relative value errors (\%) on G1, A1 and B1, for maps with $p=40$ features ($p=20$ for the standardized moments) and for the Hermite map with $p=8,16,24,32,40$ features. Bottom: regression errors (\%), and the accuracy of the tensor dictionaries on M1 (\cref{ssec:tensor}; $210$ Hermite, $196$ RBF and CDF features).}
+\label{tab:acc-uncontrolled}\label{tab:acc-g1}\label{tab:acc-b1}\label{tab:acc-a1}\label{tab:acc-m1}\label{tab:hermite-sweep}
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{tables/acc_g2.tex}%
+\caption{Accuracy on G2 of the greedy and actor--critic networks. The RMS residual is measured on the full sample of mixtures; value and control errors on single-Gaussian beliefs, against the finite-difference reference of \cref{lem:reduction} and its minimizing control.}
+\label{tab:appG-g2}
+
+\bigskip
+\input{tables/acc_g3.tex}%
+\caption{Accuracy on G3 of the greedy and actor--critic networks, measured as in \cref{tab:appG-g2}.}
+\label{tab:appG-g3}
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\scriptsize
+\input{tables/nonlinear_cl.tex}%
+\caption{Improvement over no control, $\widehat J_0-\widehat J$, with one paired standard error, on A2, B2 and M2, from 50{,}000 episodes per initial belief (\cref{ssec:closed-loop-protocol}); positive entries mean that the policy outperforms no control.}
+\label{tab:nonlinear-cl}
+\end{table}
+
+\clearpage
+
+% ====================================================================
+% appH_rl
+% ====================================================================
+\section{Baselines}\label{app:rl}
+
+\subsection{Environment and baselines}\label{ssec:appH-env}
+
+The environment is the closed-loop simulator of \cref{app:estimator}. An episode starts from $X_0\sim\pi_0$ and $Y_0=0$ and has $100T$ steps (100 on G2 and G3, 500 on A2, 300 on B2 and M2), one per decision interval of five Euler steps, over which the action $u\in U$ is held. The reward of a step is minus the discounted running cost over the interval, and the last step also subtracts the discounted terminal cost, so the return of an episode is minus its cost~\eqref{eq:cost}. On A2 and M2 the observation increments are whitened with the $\sigma_2$ of the applied action, as in \cref{ssec:deployment}.
+
+SAC observes $t/T$, $Y_t$ and the features $\int\psi_j\,\dd\hat\pi_t$, $j=1,\dots,40$, of the normalized particle measure $\hat\pi_t$, with $\psi_j$ the Hermite functions of \cref{ssec:linear} with $\delta=1$. On M2 it observes the $210$ tensor Hermite features of total degree at most $19$, with $\delta=1$. The filter is~\eqref{eq:particle-filter} with $N=1024$ particles and systematic resampling when the effective sample size falls below $N/2$. PPO observes $t/T$, $Y_t$, the five whitened increments $\Delta\Ybar/\sqrt{\Delta t}$ of the last decision interval and the action it applied over that interval (zero at the first decision); its LSTM state carries the rest of the history.
+
+LTY, the direct method of \citet[Algorithm~1]{lauriere2026particle}, trains on simulated particle systems instead of the environment. A particle system consists of $N=1024$ particles drawn independently from the initial belief, each with weight $\tilde w^i_0=1$. The particles and their log-weights follow the Euler scheme of~\eqref{eq:particle-filter} with the step $\Delta t=1/500$ of the closed-loop simulator, driven by simulated $\Q$-Brownian increments of $\Ybar$, with $Y$ updated by~\eqref{eq:Y}. At each of the $100T$ decision times $t_k$ its own network maps the particle system to the control,
+\begin{equation*}
+u_{t_k}=\operatorname{clip}_U\Big(\Phi^k_2\Big(\frac1N\sum_{i=1}^N\Phi^k_1\big(X^i_{t_k},Y_{t_k},\tilde w^i_{t_k}\big)\Big)\Big),
+\end{equation*}
+and the control is held for the five Euler steps up to the next decision. The loss is the Euler discretization of the cost~\eqref{eq:s2-separated}, with discount $\lambda=0.1$ and with $\pi_t$ replaced by the particle measure $N^{-1}\sum_i\tilde w^i_t\,\delta_{X^i_t}$, averaged over a batch of independent particle systems; its gradient is taken pathwise through the Euler scheme. At deployment the policy acts on the particle filter of \cref{ssec:deployment}. That filter normalizes and resamples its weights, so the policy receives $N$ times the normalized weights, which average one, in place of $\tilde w^i$.
+
+We use SAC from stable-baselines3 and recurrent PPO from sb3-contrib \citep{raffin2021sb3}, version 2.9.0, and our own implementation of LTY, with the settings of \cref{tab:appH-config} on every benchmark and at every initial belief. Each run uses one seed. Where the method leaves a choice open, we include the observation $Y_{t_k}$ in every particle's input, use $\tanh$ activations, give each decision time of the closed-loop simulator its own network, and take $N$ equal to the number of particles of the deployment filter.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{@{}lp{0.255\textwidth}p{0.255\textwidth}p{0.255\textwidth}@{}}
+\toprule
+ & SAC & Recurrent PPO & LTY\\
+\midrule
+Observation & $t/T$, $Y_t$, the $40$ Hermite features ($\delta=1$) of the particle filter; $210$ tensor Hermite features on M2 & $t/T$, $Y_t$, the five whitened increments of the last decision interval, the previous action & $(X^i_{t_k},Y_{t_k},\tilde w^i_{t_k})$ for each of the $N=1024$ particles of the particle system\\
+Networks & actor and two critics, two hidden layers of width $256$ & LSTMs with $256$ units for policy and value, each followed by one hidden layer of width $256$ & per decision time, $\Phi^k_1$ and $\Phi^k_2$, two hidden layers of width $32$, $\tanh$; $\Phi^k_1$ outputs $10$ values\\
+Learning rate & $10^{-3}$ & $3\times10^{-4}$ & $10^{-3}$, Adam\\
+Updates & $32$ gradient steps, batch $4096$, per environment step of $256$ transitions & $10$ epochs, minibatch $3200$, per rollout of one episode ($100T$ steps) in each of the $256$ environments & one gradient step per epoch, on a fresh batch of $128$ particle systems\\
+Replay & buffer holding the whole budget; updates start after $10^4$ transitions & --- & ---\\
+Exploration & automatic entropy coefficient, target entropy $-q$ & no entropy bonus & ---\\
+Other & --- & GAE $\lambda=0.95$, clip range $0.2$ & weights never resampled; outputs clipped to $U$\\
+Budget per run & \multicolumn{2}{p{0.53\textwidth}}{$3T\times10^6$ transitions, that is $3\times10^6$ on G2 and G3, $1.5\times10^7$ on A2 and $9\times10^6$ on B2 and M2 ($30{,}000$ episodes of $100T$ steps)} & $3000$ epochs\\
+Checkpoints & \multicolumn{3}{p{0.80\textwidth}}{30, of which the one with the lowest cost on the selection stream is kept (\cref{ssec:appH-scoring}); one seed}\\
+\bottomrule
+\end{tabular}
+\caption{Settings of the three baselines, used on all benchmarks; $q$ is the number of controls. Settings of SAC and PPO not listed are the library defaults, except that no additional algorithmic discount is applied, leaving just the problem discount of $\lambda = 0.1$. The settings of LTY are those of the linear--quadratic example of \citet{lauriere2026particle}.}
+\label{tab:appH-config}
+\end{table}
+
+\subsection{Checkpoint selection and scoring}\label{ssec:appH-scoring}
+
+Each run evaluates its policy at 30 checkpoints, on a selection stream of 512 episodes at that initial belief, shared by all checkpoints and all three baselines and disjoint from the evaluation stream (\cref{app:estimator}). The checkpoints are spaced logarithmically over the same fractions of the budget, from $1/150$ to $1$: from $2T\times10^4$ to $3T\times10^6$ transitions for SAC and PPO, and from epoch $20$ to epoch $3000$ for LTY, whose checkpoints are evaluated through the deployment filter. The checkpoint with the lowest selection cost is kept. \Cref{tab:compute} lists the total training times.
+
+\begin{table}[ht]
+\centering
+\small
+\input{tables/compute.tex}%
+\caption{Training time on an NVIDIA H100 in minutes. DHGM trains one greedy model and one actor--critic model per benchmark, each serving both initial beliefs. SAC, PPO and LTY train one run per initial belief; the entries exclude checkpoint evaluation, and those of LTY include compilation.}
+\label{tab:compute}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/rl_curves.pdf}
+\caption{Learning curves at the ten training conditions, as cost minus the no-control cost on the same stream, $J-J_0$, against the fraction of the training budget ($3T\times10^6$ transitions for SAC and PPO, $3000$ epochs for LTY). Points are 512-episode evaluations, on the selection stream, of the checkpoints of the SAC run (orange), the PPO run (green) and the LTY run (purple); the lowest point of each run is its kept checkpoint. Lines are relative to the no-control cost on the 50{,}000-episode evaluation stream of \cref{tab:rl}: the greedy DHGM policy on that stream (blue, dashed), no control (gray, dotted) and, on G2 and G3, the reference value (black, dash-dotted). Points and lines come from different streams, so their heights are not paired comparisons. Vertical ranges are clipped, which hides some SAC transients.}
+\label{fig:rl-curves}
+\end{figure}
+
+\subsection{Transfer}\label{ssec:appH-transfer}
+
+Besides the two training beliefs of \cref{app:benchmarks}, every policy is evaluated at the following beliefs, each on its own stream of 50{,}000 episodes.
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+\item G2, G3 and B2: $N(-1.5,0.25)$. These problems are symmetric, so this belief should lead to the same value as $N(1.5,0.25)$.
+\item A2: $N(-1,0.0625)$, concentrated in the left, more rewarding well.
+\item M2: $N((0,1),0.0625I_2)$ and $N((0,-1),0.0625I_2)$, one belief on each branch of the ring.
+\end{itemize}
+\Cref{tab:rl-transfer} lists the costs, and \cref{fig:transfer} shows them normalized.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\input{tables/rl_transfer.tex}%
+\caption{Closed-loop costs of all policies at all evaluation beliefs, on streams of 50{,}000 episodes. DHGM: one greedy and one actor--critic model per benchmark (Hermite; tensor Hermite on M2). SAC, PPO and LTY: the runs trained at belief 1 or belief 2; underlined entries are at the training belief. The last two columns are the no-control and full-information costs at the evaluation belief.}
+\label{tab:rl-transfer}
+\end{table}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

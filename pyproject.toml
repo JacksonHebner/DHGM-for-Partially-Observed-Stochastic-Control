@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dhgm-partial-observation"
+version = "1.1.0"
+description = "Deep Hilbert–Galerkin methods for partially observed stochastic control"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy==1.26.4",
+  "scipy==1.13.1",
+  "matplotlib==3.9.2",
+  "torch==2.8.0",
+]
+
+[project.optional-dependencies]
+rl = ["stable-baselines3==2.9.0", "sb3-contrib==2.9.0"]
+
+[tool.setuptools]
+package-dir = {"" = "code"}
+# Standalone scientific modules and their verification suites.
+py-modules = [
+  "dhgm_a1_reference",
+  "dhgm_b1_reference",
+  "dhgm_common",
+  "dhgm_compare",
+  "dhgm_compare_lty",
+  "dhgm_compare_m",
+  "dhgm_compare_rl",
+  "dhgm_fd_baseline",
+  "dhgm_fo_reference",
+  "dhgm_lty",
+  "dhgm_lty_curve",
+  "dhgm_lty_tests",
+  "dhgm_lty_train",
+  "dhgm_m1_reference",
+  "dhgm_rl_env",
+  "dhgm_rl_links",
+  "dhgm_rl_tests",
+  "dhgm_rl_train",
+  "dhgm_rollout_a2",
+  "dhgm_rollout_b2",
+  "dhgm_rollout_g",
+  "dhgm_rollout_lib",
+  "dhgm_rollout_m2",
+  "dhgm_run",
+  "dhgm_supervised",
+  "dhgm_tests",
+]
